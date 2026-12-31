@@ -1,0 +1,12 @@
+node_modules/
+admin-backend/node_modules/
+admin-backend/serviceAccountKey.json
+*serviceAccountKey*.json
+android/.gradle/
+android/app/build/
+android/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+*.apk
+.DS_Store
+Thumbs.db
