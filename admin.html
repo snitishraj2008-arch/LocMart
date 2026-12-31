@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LocMart Admin</title>
+<style>
+:root{--blue:#1d4ed8;--dark:#0f2557;--soft:#eff6ff;--line:#dbe4f3;--muted:#64748b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;background:var(--soft);color:#0f172a}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+aside{position:fixed;top:0;bottom:0;left:0;width:240px;background:var(--dark);color:#fff;padding:16px 10px;overflow-y:auto;transition:transform .25s;z-index:5}
+aside h1{font-size:19px;padding:0 10px 14px}
+aside button{display:block;width:100%;text-align:left;background:none;border:0;color:#cbd5f5;padding:12px;border-radius:10px;font-size:14px}
+aside button.on{background:var(--blue);color:#fff;font-weight:700}
+.shade{position:fixed;inset:0;background:#0006;z-index:4;display:none}
+.main{margin-left:240px;padding:18px;max-width:1100px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h2{font-size:21px}
+#burger{display:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;font-size:20px}
+.note{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:14px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 3px 12px rgba(29,78,216,.06)}
+.stats .card{margin:0;border-top:4px solid var(--blue)}
+.stats b{display:block;font-size:28px;color:var(--blue)}
+.stats span{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.row>div:first-child{flex:1;min-width:180px}
+.card small{display:block;color:var(--muted);font-size:13px;margin-top:3px;overflow-wrap:anywhere}
+.btn{border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700}
+.btn.light{background:#fff;color:var(--blue)}
+.btn.red{background:#fff;color:#dc2626;border-color:#fca5a5}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:20px;padding:3px 9px;background:#dbeafe;color:var(--blue);margin-left:6px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input[type=text],input[type=url],select,textarea{width:100%;padding:11px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.checks label{display:inline-flex;gap:6px;align-items:center;margin-right:14px;font-weight:500}
+.ad{background:linear-gradient(120deg,#1d4ed8,#38bdf8);color:#fff;border-radius:14px;overflow:hidden;margin-bottom:12px}
+.ad img{width:100%;height:150px;object-fit:cover;display:block}
+.ad div{padding:16px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);padding:12px;border-radius:10px;font-size:12px;margin-top:10px}
+.pw-wrap{position:relative;margin:10px 0}
+.pw-wrap input{margin:0!important;padding-right:64px!important}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--blue);font-size:12px;font-weight:700;padding:6px 8px;border-radius:6px;cursor:pointer}
+@media(max-width:760px){aside{transform:translateX(-100%)}aside.open{transform:none}.shade.open{display:block}.main{margin-left:0;padding:12px}#burger{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<!-- PRIVATE FILE: do not put this inside the customer/seller app (www folder or APK) -->
+ <div id="login" style="max-width:400px;margin:70px auto;padding:25px;background:white;border-radius:15px;color:#222">
+  <h2>LocMart Admin Login</h2>
+  <p>Only authorized administrator can access.</p>
+
+  <form id="adminLoginForm">
+    <label for="adminEmail">Email Address</label>
+    <input id="adminEmail" type="email" autocomplete="email" required
+      style="display:block;width:100%;padding:12px;margin:10px 0">
+
+    <label for="adminPassword">Password</label>
+    <div class="pw-wrap">
+      <input id="adminPassword" type="password" autocomplete="current-password" required
+        style="display:block;width:100%;padding:12px">
+      <button type="button" id="adminPwToggle" class="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+    </div>
+
+    <button id="adminLoginBtn" type="submit" style="padding:12px 20px">Login</button>
+    <p id="loginMessage" style="margin-top:10px;font-size:13px"></p>
+  </form>
+</div>
+<div id="app" hidden>
+  <aside id="side"><h1>🛡️ LocMart Admin</h1><nav id="nav"></nav></aside>
+  <div class="shade" id="shade"></div>
+  <div class="main">
+    <div class="top"><button id="burger" aria-label="Menu">☰</button><h2 id="title"></h2><button class="btn light" id="refreshBtn" type="button" style="margin-left:auto">Refresh Data</button></div>
+    <div class="note" id="dataNote">Loading live data from Firebase...</div>
+    <div id="view"></div>
+  </div>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+  collection,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+/* ===== LIVE FIRESTORE DATA (loaded after admin login) ===== */
+var sellers = [];
+var customers = [];
+var products = [];
+var productsError = "";
+var payments = [];
+var paymentsError = "";
+var dataLoaded = false;
+var dataError = "";
+
+/* ===== REMAINING DEMO DATA (not connected to Firestore yet) ===== */
+var complaints = [
+  {from:"Demo Customer 1",text:"Shop was closed during shown timing.",done:false},
+  {from:"Demo Customer 2",text:"Wrong price shown for a product.",done:false}
+];
+var staff = [];
+var PERMS = ["Approve sellers","Manage products","Manage ads","Handle complaints","View payments"];
+var ad = {image:"",title:"Festival Offer",text:"Your promotion can appear here.",link:""};
+
+function $(id){return document.getElementById(id)}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function btn(text,cls,fn){var b=el("button","btn "+cls,text);b.type="button";b.onclick=fn;return b}
+function card(){var c=el("div","card");$("view").appendChild(c);return c}
+function item(title,sub,tag,buttons){
+  var c=card(),row=el("div","row"),info=el("div"),head=el("b","",title);
+  if(tag)head.appendChild(el("span","tag",tag));
+  info.append(head,el("small","",sub));row.appendChild(info);
+  (buttons||[]).forEach(function(b){row.appendChild(b)});
+  c.appendChild(row);return c;
+}
+function empty(text){card().appendChild(el("small","",text))}
+function stats(list){
+  var g=el("div","stats");
+  list.forEach(function(s){var c=el("div","card");c.append(el("b","",s[1]),el("span","",s[0]));g.appendChild(c)});
+  $("view").appendChild(g);
+}
+function count(fn){return sellers.filter(fn).length}
+function field(parent,id,label,tag,type){
+  var l=el("label","",label),i=el(tag||"input");l.htmlFor=id;i.id=id;if(type)i.type=type;parent.append(l,i);return i;
+}
+function setNote(text, isError){
+  var note = $("dataNote");
+  note.textContent = text;
+  note.style.background = isError ? "#fee2e2" : "#fef3c7";
+  note.style.borderColor = isError ? "#fca5a5" : "#fcd34d";
+  note.style.color = isError ? "#991b1b" : "#92400e";
+}
+function adminLoginError(error){
+  if (error.code === "auth/invalid-credential") return "Email ya password galat hai.";
+  if (error.code === "auth/invalid-email") return "Valid email address dalein.";
+  if (error.code === "auth/too-many-requests") return "Bahut baar galat try hua. Thodi der baad try karein.";
+  if (error.code === "auth/network-request-failed") return "Internet connection check karein.";
+  if (error.code === "auth/user-disabled") return "Ye account disable kar diya gaya hai.";
+  return "Login failed (" + (error.code || error.message) + ").";
+}
+async function loadLiveData(){
+  var refreshBtn = $("refreshBtn");
+  refreshBtn.disabled = true;
+  refreshBtn.textContent = "Loading...";
+  dataError = "";
+  setNote("Firebase se live Customers & Sellers load ho rahe hain...", false);
+  try {
+    var sellerSnap = await getDocs(collection(db, "sellers"));
+    var customerSnap = await getDocs(collection(db, "customers"));
+
+    sellers = sellerSnap.docs.map(function(d){
+      var data = d.data();
+      return {
+        id: d.id,
+        shop: data.shop || data.shopName || "Unnamed Shop",
+        owner: data.owner || data.ownerName || "-",
+        mobile: data.mobile || "-",
+        email: data.email || "",
+        address: data.address || "",
+        cat: data.category || "-",
+        status: data.status || "Pending",
+        premium: Boolean(data.premium),
+        introOfferUsed: Boolean(data.introOfferUsed),
+        premiumPlan: data.premiumPlan || "",
+        premiumExpiry: data.premiumExpiry || null
+      };
+    });
+
+    customers = customerSnap.docs.map(function(d){
+      var data = d.data();
+      return {
+        id: d.id,
+        name: data.name || "Unnamed Customer",
+        mobile: data.mobile || "-",
+        email: data.email || "",
+        blocked: Boolean(data.blocked)
+      };
+    });
+
+    paymentsError = "";
+    try {
+      var paySnap = await getDocs(collection(db, "payments"));
+      payments = paySnap.docs.map(function(d){
+        var data = d.data();
+        return {
+          id: d.id,
+          sellerUid: data.sellerUid || "",
+          shop: data.shop || "Unknown Shop",
+          owner: data.owner || "-",
+          email: data.email || "",
+          planId: data.planId || "",
+          plan: data.plan || "Premium",
+          amount: Number(data.amount) || 0,
+          days: Number(data.days) || (data.planId === "yearly" ? 365 : 30),
+          utr: data.utr || "-",
+          status: data.status || "Pending",
+          createdAt: data.createdAt || null
+        };
+      }).sort(function(a, b){
+        if (a.status === "Pending" && b.status !== "Pending") return -1;
+        if (b.status === "Pending" && a.status !== "Pending") return 1;
+        var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+        var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+        return tb - ta;
+      });
+    } catch (payErr) {
+      console.error("ADMIN PAYMENTS LOAD ERROR:", payErr);
+      payments = [];
+      paymentsError = payErr.code === "permission-denied"
+        ? "Firestore 'payments' rule missing hai (naye rules update & Publish karein)."
+        : "Payments load failed: " + (payErr.code || payErr.message);
+    }
+
+    productsError = "";
+    try {
+      var prodSnap = await getDocs(collection(db, "products"));
+      products = prodSnap.docs.map(function(d){
+        var data = d.data();
+        return {
+          id: d.id,
+          name: data.name || "Product",
+          shop: data.shopName || "-",
+          price: Number(data.price) || 0,
+          category: data.category || "-",
+          imageData: data.imageData || "",
+          hidden: Boolean(data.hidden)
+        };
+      });
+    } catch (prodErr) {
+      console.error("ADMIN PRODUCTS LOAD ERROR:", prodErr);
+      products = [];
+      productsError = prodErr.code === "permission-denied"
+        ? "Firestore 'products' rule missing hai (naye rules update & Publish karein)."
+        : "Products load failed: " + (prodErr.code || prodErr.message);
+    }
+
+    dataLoaded = true;
+    setNote("Live connected: Customers, Sellers" + (productsError ? "" : ", Products") + (paymentsError ? "" : " & Payments") + " Firebase Firestore se aa rahe hain. Complaints, Staff aur Ads abhi demo hain.", false);
+  } catch (error) {
+    console.error("ADMIN DATA LOAD ERROR:", error);
+    dataLoaded = false;
+    if (error.code === "permission-denied") {
+      dataError = "Firestore me Admin read permission missing hai. Security rules update & Publish karein.";
+    } else {
+      dataError = "Data load failed: " + (error.code || error.message);
+    }
+    setNote(dataError, true);
+  } finally {
+    refreshBtn.disabled = false;
+    refreshBtn.textContent = "Refresh Data";
+    render();
+  }
+}
+async function updateDocField(colName, docId, updates, buttonEl){
+  if (buttonEl) buttonEl.disabled = true;
+  try {
+    await updateDoc(doc(db, colName, docId), updates);
+    return true;
+  } catch (error) {
+    console.error("ADMIN UPDATE ERROR:", error);
+    var msg = error.code === "permission-denied"
+      ? "Update denied: Firestore rules me Admin update permission check karein."
+      : "Update failed: " + (error.code || error.message);
+    setNote(msg, true);
+    alert(msg);
+    return false;
+  } finally {
+    if (buttonEl) buttonEl.disabled = false;
+  }
+}
+async function doAdminLogout(){
+  sellers = [];
+  customers = [];
+  payments = [];
+  paymentsError = "";
+  dataLoaded = false;
+  dataError = "";
+  await signOut(auth);
+}
+
+var PAGES = {
+  "Overview":function(){
+    if (!dataLoaded && dataError) { empty(dataError); return; }
+    if (!dataLoaded) { empty("Loading live data from Firebase..."); return; }
+    stats([
+      ["Total Customers",customers.length],
+      ["Total Sellers",sellers.length],
+      ["Pending Approvals",count(function(s){return s.status==="Pending"})],
+      ["Active Shops",count(function(s){return s.status==="Active"})]
+    ]);
+    empty("Customers aur Sellers live Firestore se calculate hue hain.");
+  },
+  "Seller Management":function(){
+    if (!dataLoaded && dataError) { empty(dataError); return; }
+    if (!sellers.length) { empty("Abhi koi seller registered nahi hai."); return; }
+    sellers.forEach(function(s){
+      var b=[];
+      if(s.status!=="Active") {
+        var approveBtn = btn("Approve","",async function(){
+          if (await updateDocField("sellers", s.id, { status: "Active" }, approveBtn)) {
+            s.status = "Active";
+            setNote("Approved: " + s.shop, false);
+            render();
+          }
+        });
+        b.push(approveBtn);
+      }
+      if(s.status!=="Rejected") {
+        var rejectBtn = btn("Reject","red",async function(){
+          if(!confirm("Reject "+s.shop+"?")) return;
+          if (await updateDocField("sellers", s.id, { status: "Rejected", premium: false }, rejectBtn)) {
+            s.status = "Rejected";
+            s.premium = false;
+            setNote("Rejected: " + s.shop, false);
+            render();
+          }
+        });
+        b.push(rejectBtn);
+      }
+      var details = [s.owner, s.mobile, s.email, s.cat, s.address].filter(Boolean).join(" • ");
+      item(s.shop, details, s.status, b);
+    });
+  },
+  "Customer Management":function(){
+    if (!dataLoaded && dataError) { empty(dataError); return; }
+    if (!customers.length) { empty("Abhi koi customer registered nahi hai."); return; }
+    customers.forEach(function(c){
+      var actionBtn = btn(c.blocked?"Unblock":"Block",c.blocked?"light":"red",async function(){
+        var nextBlocked = !c.blocked;
+        if (await updateDocField("customers", c.id, { blocked: nextBlocked }, actionBtn)) {
+          c.blocked = nextBlocked;
+          setNote((nextBlocked ? "Blocked: " : "Unblocked: ") + c.name, false);
+          render();
+        }
+      });
+      var details = [c.mobile, c.email].filter(Boolean).join(" • ") || "Customer account";
+      item(c.name, details, c.blocked?"Blocked":"Active", [actionBtn]);
+    });
+  },
+  "Product Management":function(){
+    if (productsError) { empty(productsError); return; }
+    if (!products.length) { empty("Abhi koi product add nahi hua hai."); return; }
+    products.forEach(function(p,i){
+      var toggleBtn = btn(p.hidden?"Show":"Hide","light",async function(){
+        var nextHidden = !p.hidden;
+        if (await updateDocField("products", p.id, { hidden: nextHidden }, toggleBtn)) {
+          p.hidden = nextHidden;
+          setNote((nextHidden ? "Hidden: " : "Visible: ") + p.name, false);
+          render();
+        }
+      });
+      var delBtn = btn("Remove","red",async function(){
+        if (!confirm("Remove "+p.name+"?")) return;
+        delBtn.disabled = true;
+        try {
+          await deleteDoc(doc(db, "products", p.id));
+          products.splice(i, 1);
+          setNote("Removed: " + p.name, false);
+          render();
+        } catch (err) {
+          console.error("ADMIN PRODUCT DELETE ERROR:", err);
+          alert("Delete failed: " + (err.code || err.message));
+          delBtn.disabled = false;
+        }
+      });
+      var c = item(p.name, p.shop + " • " + p.category + " • ₹" + p.price, p.hidden ? "Hidden" : "Visible", [toggleBtn, delBtn]);
+      if (p.imageData) {
+        var img = document.createElement("img");
+        img.src = p.imageData;
+        img.alt = p.name;
+        img.style.cssText = "width:52px;height:52px;border-radius:10px;object-fit:cover;margin-top:8px;display:block";
+        c.appendChild(img);
+      }
+    });
+  },
+  "Premium Membership":function(){
+    empty("Payment gateway connected nahi hai. Yahan se Admin manually seller ko Premium mark/remove kar sakta hai (Firestore me save hoga).");
+    if (!dataLoaded && dataError) { empty(dataError); return; }
+    var active=sellers.filter(function(s){return s.status==="Active"});
+    if(!active.length){empty("No active shops.");return}
+    active.forEach(function(s){
+      var pBtn = btn(s.premium?"Remove Premium":"Mark Premium","light",async function(){
+        var nextPrem = !s.premium;
+        if (await updateDocField("sellers", s.id, { premium: nextPrem }, pBtn)) {
+          s.premium = nextPrem;
+          setNote((nextPrem ? "Premium activated: " : "Premium removed: ") + s.shop, false);
+          render();
+        }
+      });
+      var expStr = "";
+      if (s.premiumExpiry) {
+        var expDate = s.premiumExpiry.toDate ? s.premiumExpiry.toDate() : new Date(s.premiumExpiry);
+        if (!isNaN(expDate.getTime())) expStr = " • Valid till: " + expDate.toLocaleDateString("en-IN");
+      }
+      var infoText = s.cat + (s.introOfferUsed ? " • ₹29 intro used" : " • ₹29 intro available") + expStr;
+      item(s.shop,infoText,s.premium?"Premium":"Free",[pBtn]);
+    });
+  },
+  "Payments":function(){
+    if (paymentsError) {
+      empty(paymentsError);
+    }
+    var approvedTotal = payments.reduce(function(sum, p){ return sum + (p.status === "Approved" ? p.amount : 0); }, 0);
+    var pendingCount = payments.filter(function(p){ return p.status === "Pending"; }).length;
+    stats([
+      ["Approved Payments","₹"+approvedTotal],
+      ["Pending Verifications",pendingCount],
+      ["Active Premium Members",count(function(s){return s.premium})]
+    ]);
+    if (!payments.length) {
+      empty("Abhi koi payment request nahi hai.");
+      return;
+    }
+    payments.forEach(function(p){
+      var matchSeller = sellers.find(function(s){ return s.id === p.sellerUid; });
+      var isIntro = p.planId === "intro_monthly" || Number(p.amount) === 29;
+      var duplicateIntro = isIntro && p.status === "Pending" && (
+        (matchSeller && matchSeller.introOfferUsed) ||
+        payments.some(function(other){
+          return other.id !== p.id && other.sellerUid === p.sellerUid && other.status === "Approved" && (other.planId === "intro_monthly" || Number(other.amount) === 29);
+        })
+      );
+      var buttons = [];
+      if (p.status === "Pending") {
+        var approveBtn = btn("Approve & Activate", "", async function(){
+          if (duplicateIntro) {
+            alert("Ye seller ₹29 First Month Offer pehle hi use kar chuka hai! Isko Reject karein.");
+            return;
+          }
+          approveBtn.disabled = true;
+          try {
+            var nowMs = Date.now();
+            var baseMs = nowMs;
+            if (matchSeller && matchSeller.premiumExpiry) {
+              var prevDate = matchSeller.premiumExpiry.toDate ? matchSeller.premiumExpiry.toDate() : new Date(matchSeller.premiumExpiry);
+              if (!isNaN(prevDate.getTime()) && prevDate.getTime() > nowMs) baseMs = prevDate.getTime();
+            }
+            var addDays = Number(p.days) || (p.planId === "yearly" ? 365 : 30);
+            var nextExpiry = new Date(baseMs + addDays * 86400000);
+
+            await updateDoc(doc(db, "payments", p.id), { status: "Approved" });
+            p.status = "Approved";
+            if (p.sellerUid) {
+              var sellerUpdate = {
+                premium: true,
+                premiumPlan: p.plan,
+                premiumPlanId: p.planId || (isIntro ? "intro_monthly" : "monthly"),
+                premiumExpiry: nextExpiry
+              };
+              if (isIntro) sellerUpdate.introOfferUsed = true;
+              await updateDoc(doc(db, "sellers", p.sellerUid), sellerUpdate);
+              if (matchSeller) {
+                matchSeller.premium = true;
+                matchSeller.premiumPlan = p.plan;
+                matchSeller.premiumExpiry = nextExpiry;
+                if (isIntro) matchSeller.introOfferUsed = true;
+              }
+            }
+            setNote("Payment approved & active till " + nextExpiry.toLocaleDateString("en-IN") + ": " + p.shop, false);
+            render();
+          } catch (err) {
+            console.error("PAYMENT APPROVE ERROR:", err);
+            var msg = "Approve failed: " + (err.code || err.message);
+            setNote(msg, true);
+            alert(msg);
+          } finally {
+            approveBtn.disabled = false;
+          }
+        });
+        var rejectBtn = btn("Reject", "red", async function(){
+          if (!confirm("Reject payment UTR " + p.utr + " for " + p.shop + "?")) return;
+          if (await updateDocField("payments", p.id, { status: "Rejected" }, rejectBtn)) {
+            p.status = "Rejected";
+            setNote("Payment rejected: " + p.shop, false);
+            render();
+          }
+        });
+        if (!duplicateIntro) buttons.push(approveBtn);
+        buttons.push(rejectBtn);
+      }
+      var when = p.createdAt && p.createdAt.toDate ? p.createdAt.toDate().toLocaleDateString("en-IN") : "";
+      var warn = duplicateIntro ? " • ⚠️ DUPLICATE ₹29 OFFER (already used)" : "";
+      var sub = [p.owner, p.plan + " • ₹" + p.amount, "UTR: " + p.utr, when].filter(Boolean).join(" • ") + warn;
+      item(p.shop, sub, p.status, buttons);
+    });
+  },
+  "Advertisements":function(){
+    var preview=el("div","ad"),c=el("div","card"),code=el("pre");
+    function draw(){
+      preview.textContent="";
+      if(ad.image){var im=el("img");im.src=ad.image;im.alt=ad.title;preview.appendChild(im)}
+      var d=el("div");d.append(el("h3","",ad.title),el("p","",ad.text));preview.appendChild(d);
+      code.textContent="var AD = "+JSON.stringify(ad,null,2)+";";
+    }
+    [["image","Image link (optional)","url"],["title","Title","text"],["text","Promotional text","text"],["link","Offer link, https:// (optional)","url"]].forEach(function(f){
+      var i=field(c,"ad_"+f[0],f[1],"input",f[2]);i.value=ad[f[0]];i.oninput=function(){ad[f[0]]=i.value;draw()};
+    });
+    c.append(el("small","","This does not change the customer app automatically. Until a backend is added, paste the code below over 'var AD' in the app file."),code);
+    $("view").append(preview,c);draw();
+  },
+  "Complaints & Support":function(){
+    empty("Demo data: Complaints abhi Firestore se connected nahi hain.");
+    complaints.forEach(function(x){
+      item(x.from,x.text,x.done?"Resolved":"Open",[btn(x.done?"Reopen":"Mark Resolved",x.done?"light":"",function(){x.done=!x.done;render()})]);
+    });
+  },
+  "Staff & Permissions":function(){
+    var c=card(),name=field(c,"stName","Staff name","input","text");
+    var role=field(c,"stRole","Role","select");
+    ["Support","Moderator","Manager"].forEach(function(r){role.appendChild(new Option(r,r))});
+    var checks=el("div","checks");c.appendChild(el("label","","Permissions"));
+    PERMS.forEach(function(p){var l=el("label"),i=el("input");i.type="checkbox";i.value=p;l.append(i,document.createTextNode(p));checks.appendChild(l)});
+    var msg=el("small");
+    c.append(checks,btn("Add Staff (demo)","",function(){
+      if(name.value.trim().length<2){msg.textContent="Enter the staff name.";return}
+      staff.push({name:name.value.trim(),role:role.value,perms:Array.prototype.filter.call(checks.querySelectorAll("input"),function(i){return i.checked}).map(function(i){return i.value})});
+      render();
+    }),msg,el("small","","Permissions are only shown here. A backend must enforce them."));
+    staff.forEach(function(s,i){
+      item(s.name,s.perms.join(", ")||"No permissions",s.role,[btn("Remove","red",function(){staff.splice(i,1);render()})]);
+    });
+  },
+  "Admin Profile":function(){
+    var adminEmail = auth.currentUser ? auth.currentUser.email : "Admin";
+    var logoutBtn = btn("Logout","red",async function(){
+      logoutBtn.disabled = true;
+      await doAdminLogout();
+    });
+    item(adminEmail,"Verified Administrator","Admin",[logoutBtn]);
+    var c=card();
+    c.append(el("b","","How real admin security works"),
+      el("small","","1. Admin signs in through Firebase Authentication."),
+      el("small","","2. The server (setAdmin.js), not this page, gives that account the admin custom claim."),
+      el("small","","3. Firestore security rules check request.auth.token.admin == true on every read and write."),
+      el("small","","4. Never put this file or serviceAccountKey.json in any public app folder or GitHub."));
+  }
+};
+
+var current="Overview";
+function menu(open){$("side").classList.toggle("open",open);$("shade").classList.toggle("open",open)}
+function render(){
+  $("title").textContent=current;
+  $("view").textContent="";
+  document.querySelectorAll("#nav button").forEach(function(b){b.className=b.textContent===current?"on":""});
+  PAGES[current]();
+}
+Object.keys(PAGES).forEach(function(name){
+  var b=el("button","",name);b.onclick=function(){current=name;menu(false);render();window.scrollTo(0,0)};$("nav").appendChild(b);
+});
+$("burger").onclick=function(){menu(true)};
+$("shade").onclick=function(){menu(false)};
+$("refreshBtn").onclick=function(){loadLiveData()};
+
+const loginForm = document.getElementById("adminLoginForm");
+const loginBtn = document.getElementById("adminLoginBtn");
+const loginMessage = document.getElementById("loginMessage");
+const adminPasswordInput = document.getElementById("adminPassword");
+const adminPwToggle = document.getElementById("adminPwToggle");
+
+adminPwToggle.addEventListener("click", function() {
+  const show = adminPasswordInput.type === "password";
+  adminPasswordInput.type = show ? "text" : "password";
+  adminPwToggle.textContent = show ? "Hide" : "Show";
+  adminPwToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  adminPwToggle.setAttribute("aria-pressed", show ? "true" : "false");
+});
+
+loginForm.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = adminPasswordInput.value;
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    loginMessage.style.color = "#dc2626";
+    loginMessage.textContent = "Valid email address dalein.";
+    return;
+  }
+  if (!password) {
+    loginMessage.style.color = "#dc2626";
+    loginMessage.textContent = "Password dalein.";
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginMessage.style.color = "#15803d";
+  loginMessage.textContent = "Checking account...";
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    loginMessage.style.color = "#dc2626";
+    loginMessage.textContent = adminLoginError(error);
+    console.error("ADMIN LOGIN ERROR:", error);
+  } finally {
+    loginBtn.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, async function(user) {
+  if (!user) {
+    sellers = [];
+    customers = [];
+    dataLoaded = false;
+    document.getElementById("app").hidden = true;
+    document.getElementById("login").hidden = false;
+    return;
+  }
+
+  try {
+    const token = await user.getIdTokenResult(true);
+
+    if (token.claims.admin === true) {
+      document.getElementById("login").hidden = true;
+      document.getElementById("app").hidden = false;
+      loginMessage.textContent = "";
+      await loadLiveData();
+    } else {
+      await signOut(auth);
+      loginMessage.style.color = "#dc2626";
+      loginMessage.textContent = "Access denied: Admin permission required.";
+    }
+  } catch (error) {
+    console.error("ADMIN VERIFY ERROR:", error);
+    await signOut(auth);
+    loginMessage.style.color = "#dc2626";
+    loginMessage.textContent = "Admin verification failed.";
+  }
+});
+</script>
+</body>
+</html>

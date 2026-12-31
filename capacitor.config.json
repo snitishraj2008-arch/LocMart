@@ -1,0 +1,8 @@
+{
+  "appId": "com.locmart.fazilnagar",
+  "appName": "LocMart",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

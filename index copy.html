@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>LocMart - Fazilnagar</title>
+<style>
+:root{--brand:#0f766e;--brand2:#14b8a6;--accent:#f97316;--ink:#132a2a;--muted:#64748b;--card:#ffffffee;--shadow:0 6px 20px rgba(15,60,60,.10)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:#eefaf7;padding-bottom:calc(140px + env(safe-area-inset-bottom));overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* Animated background: only transform is animated, so it stays light on phones */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:-50%;background:linear-gradient(120deg,#e0f7f1,#fff4e8,#e6f0ff,#e0f7f1);animation:drift 18s ease-in-out infinite alternate}
+.orb{position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);animation:float 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(12%,8%) rotate(8deg)}}
+@keyframes float{to{transform:translate(50px,70px) scale(1.2)}}
+
+.app{max-width:520px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:20;background:#ffffffee;margin:0 -14px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-size:20px}
+.title{flex:1;min-width:0}
+.title b{font-size:20px;color:var(--brand)}
+.title small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.icon{width:42px;height:42px;border-radius:50%;font-size:20px;position:relative;flex:none}
+.icon:active{background:#e2f3f0}
+.dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#ef4444}
+
+.hero{margin-top:14px;border-radius:22px;padding:22px 18px;color:#fff;background:linear-gradient(135deg,#0f766e,#0d9488,#0369a1);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:#ffffff30;transform:skewX(-20deg);animation:shine 5s infinite}
+@keyframes shine{0%,60%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(700px) skewX(-20deg)}}
+.hero h1{font-size:22px;line-height:1.25;max-width:78%}
+.hero p{font-size:13px;opacity:.92;margin-top:6px;max-width:78%}
+.hero .emoji{position:absolute;right:16px;top:28px;font-size:52px;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(12px)}}
+
+.ad{display:block;width:100%;text-align:left;margin-top:14px;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#fb923c,#f43f5e);color:#fff;box-shadow:0 8px 22px rgba(244,63,94,.28);position:relative}
+.ad img{width:100%;height:140px;object-fit:cover;display:block}
+.ad .txt{padding:16px}
+.ad h3{font-size:18px}
+.ad p{font-size:13px;margin-top:4px}
+.badge{display:inline-block;background:#ffffff33;border-radius:20px;padding:2px 10px;font-size:11px;margin-bottom:6px}
+
+section{margin-top:24px}
+h2{font-size:18px;margin-bottom:10px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat,.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.cat{padding:12px 4px;font-size:12px;text-align:center}
+.cat span{display:block;font-size:28px;margin-bottom:4px}
+.tap{transition:transform .2s,box-shadow .2s}
+.tap:active{transform:scale(.95)}
+@media(hover:hover){.tap:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,60,60,.18)}}
+
+.demo{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:14px;padding:4px;position:relative;box-shadow:var(--shadow)}
+.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand2));transition:transform .3s}
+.tabs button{position:relative;padding:11px 0;font-size:13px;font-weight:600;transition:color .3s}
+.tabs button.on{color:#fff}
+.rank{display:flex;align-items:center;gap:12px;padding:13px;margin-top:10px;width:100%;text-align:left;border-left:5px solid var(--m);animation:slide .4s both}
+.medal{font-size:32px}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:15px}
+.info small{color:var(--muted);font-size:12px}
+.stars{color:#f59e0b;font-weight:700;white-space:nowrap}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+
+.row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity}
+.shop,.product{flex:0 0 160px;padding:12px;scroll-snap-align:start;text-align:left}
+.pic{height:76px;border-radius:12px;background:linear-gradient(135deg,#ccfbf1,#ffedd5);display:grid;place-items:center;font-size:38px;margin-bottom:8px}
+.shop b,.product b{display:block;font-size:14px}
+.shop small,.product small{color:var(--muted);font-size:12px}
+.price{color:var(--brand);font-weight:800;margin-top:4px}
+.rating{padding:14px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}
+.bar div{flex:1;height:7px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.bar div i{display:block;height:100%;background:#f59e0b}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;max-width:520px;margin:0 auto;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.08);border-radius:18px 18px 0 0}
+nav button{font-size:11px;color:var(--muted);padding:5px 0;border-radius:12px}
+nav span{display:block;font-size:21px}
+nav button.on{color:var(--brand);font-weight:700;background:#e2f3f0}
+
+.screen{position:fixed;inset:0;z-index:25;background:#f4fbfa;overflow-y:auto;padding:16px 14px 100px;display:none}
+.screen.open{display:block;animation:pop .2s}
+.screen>div{max-width:520px;margin:0 auto}
+.screen-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.screen-head h2{flex:1;margin:0}
+.search{width:100%;padding:14px;border-radius:14px;border:2px solid var(--brand2);outline:none;font-size:16px}
+.item{display:flex;align-items:center;gap:12px;padding:13px;margin-top:10px;width:100%;text-align:left}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:24;background:#fffffff2;border:1px solid #cfe9e4;border-radius:30px;padding:11px 26px;font-weight:700;color:var(--brand);box-shadow:0 6px 20px rgba(15,60,60,.22);white-space:nowrap}
+.fab.tap:active,.fab.tap:hover{transform:translateX(-50%) scale(.97)}
+.fab.hide{display:none}
+.toast{position:fixed;left:50%;bottom:140px;transform:translate(-50%,20px);background:#132a2a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:40;width:max-content;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:340px){.tabs button{font-size:11px}.cats{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(max-width:360px){header{gap:6px}.icon{width:34px}.logo{width:34px;height:34px}.title small{font-size:11px;white-space:normal}}
+.status{display:block;font-size:11px;font-weight:700;margin-top:4px;color:#15803d}
+.status.off{color:#dc2626}
+.form{padding:16px}
+.form label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.form input{width:100%;padding:13px;border-radius:12px;border:2px solid #cfe9e4;outline:none;font-size:16px;background:#fff}
+.form input:focus{border-color:var(--brand2)}
+.primary{width:100%;margin-top:18px;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700}
+.link{display:block;margin:14px auto 0;color:var(--brand);text-decoration:underline;font-size:14px;padding:6px}
+.msg{font-size:13px;margin-top:12px;text-align:center;color:#dc2626}
+.msg.ok{color:#15803d}
+.help{flex:none;font-size:12px;font-weight:700;color:var(--brand);background:#fff;border:1px solid var(--brand2);border-radius:20px;padding:9px 12px;display:none}
+.screen-head h2{min-width:0}
+.menu{position:absolute;right:10px;top:58px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:200px;display:none}
+.menu.open{display:block;animation:pop .2s}
+.menu button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:10px}
+.menu button:active{background:#e2f3f0}
+.faq{padding:14px;margin-top:10px}
+.faq summary{font-weight:700;cursor:pointer;font-size:14px}
+.faq p{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.form select,.form textarea{width:100%;padding:13px;border-radius:12px;border:2px solid #cfe9e4;outline:none;font:inherit;font-size:16px;background:#fff;color:inherit}
+.form textarea{min-height:80px;resize:vertical}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.tile{padding:14px 8px;font-size:13px;font-weight:700;text-align:center;border:2px solid transparent}
+.tile span{display:block;font-size:28px;margin-bottom:4px}
+.tile.on{border-color:var(--brand2);background:#e2f3f0}
+.panel{padding:16px}
+.panel h3{font-size:16px;margin-bottom:8px}
+.panel p{font-size:14px;margin-top:8px;line-height:1.5;overflow-wrap:anywhere}
+.del{color:#dc2626;font-size:13px;font-weight:700;padding:8px}
+.pending{display:block;background:#fef3c7;color:#92400e;border-radius:12px;padding:12px;font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="orb" style="--c:#5eead466;top:8%;left:-60px"></div>
+  <div class="orb" style="--c:#fdba7466;top:55%;right:-80px;animation-delay:-6s"></div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="logo">🛍️</div>
+    <div class="title"><b>LocMart</b><small>📍 Fazilnagar, Uttar Pradesh</small></div>
+    <button class="icon" id="mapBtn" aria-label="Nearby Market Map" title="Nearby Market Map"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" style="display:block;margin:auto"><path d="M2 7l9-3v21l-9 3z" fill="#a7f3d0"/><path d="M11 4l10 3v21l-10-3z" fill="#6ee7b7"/><path d="M21 7l9-3v21l-9 3z" fill="#a7f3d0"/><path d="M2 20l9-6 10 5 9-7" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="M2 7l9-3 10 3 9-3v21l-9 3-10-3-9 3zM11 4v21M21 7v21" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-linejoin="round"/><path d="M21 3a6 6 0 0 0-6 6c0 4.500 6 10 6 10s6-5.500 6-10a6 6 0 0 0-6-6z" fill="#ef4444" stroke="#fff"/><circle cx="21" cy="9" r="2.200" fill="#fff"/></svg></button>
+    <button class="icon" id="bell" aria-label="Notifications">🔔<span class="dot"></span></button>
+    <button class="icon" id="menuBtn" aria-label="Menu" aria-expanded="false">⋮</button>
+    <div class="menu" id="menu"><button id="faqBtn">❓ FAQ</button><button id="sellerBtn">🏪 Seller Registration</button></div>
+  </header>
+
+  <div class="hero reveal">
+    <h1>Your local market, now on your phone</h1>
+    <p>Discover trusted shops in Fazilnagar</p>
+    <div class="emoji" aria-hidden="true">🏪</div>
+  </div>
+
+  <button class="ad tap reveal" id="ad"></button>
+
+  <section class="reveal">
+    <h2>Shop Categories</h2>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>🏆 Top Rated Local Shops</h2>
+    <span class="demo">DEMO DATA: not real customer reviews</span>
+    <div class="tabs" id="tabs"><i id="slider"></i></div>
+    <div id="ranks" aria-live="polite"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Nearby Shops</h2>
+    <div class="row" id="shops"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Popular Products</h2>
+    <div class="row" id="products"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Shop Ratings</h2>
+    <span class="demo">DEMO DATA</span>
+    <div class="card rating" id="ratings"></div>
+  </section>
+</div>
+
+<div class="screen" id="screen">
+  <div>
+    <div class="screen-head"><button class="icon" id="back" aria-label="Back">←</button><h2 id="screenTitle"></h2><button class="help tap" id="howRegister">▶️ How to Register</button></div>
+    <div id="screenBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<button class="fab tap" id="fab">🔍 Search</button>
+
+<nav id="nav">
+  <button class="on" data-go="home"><span>🏠</span>Home</button>
+  <button data-go="categories"><span>🗂️</span>Categories</button>
+  <button data-go="orders"><span>📦</span>Orders</button>
+  <button data-go="profile"><span>👤</span>Profile</button>
+</nav>
+
+<script type="module">
+  import { auth, db } from "./firebase-config.js";
+
+import {
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+/* ========== EASY TO EDIT ========== */
+var YOUTUBE_REGISTER_GUIDE_URL = "";   // paste your YouTube link between the quotes
+
+var AD = {                          // later this should come from your Admin backend
+  image: "",                        // image link or file name, e.g. "offer.jpg"
+  title: "Festival Offer 🎉",
+  text: "Your promotion can appear here. Tap to know more.",
+  link: ""                          // optional https:// link
+};
+
+var CATEGORIES = { mobile: ["📱","Mobile"], fashion: ["👗","Fashion"], grocery: ["🛒","Grocery"], food: ["🍲","Food"] };
+
+var SHOPS = [  // demo shops: name, category, rating, reviews, distance
+  ["Demo Mobile Point","mobile",4.8,120,"0.4 km"],
+  ["Demo Smart Zone","mobile",4.6,95,"0.9 km"],
+  ["Demo Phone Care","mobile",4.4,61,"1.2 km"],
+  ["Demo Fashion House","fashion",4.7,88,"0.6 km"],
+  ["Demo Style Corner","fashion",4.5,73,"1.1 km"],
+  ["Demo Saree Centre","fashion",4.3,54,"0.8 km"],
+  ["Demo Kirana Store","grocery",4.9,143,"0.2 km"],
+  ["Demo Daily Needs","grocery",4.6,102,"0.7 km"],
+  ["Demo General Store","grocery",4.4,66,"1.4 km"],
+  ["Demo Sweet House","food",4.8,131,"0.5 km"],
+  ["Demo Family Dhaba","food",4.5,97,"1.6 km"],
+  ["Demo Chaat Corner","food",4.3,82,"0.3 km"]
+].map(function (s) { return { name: s[0], cat: s[1], rating: s[2], reviews: s[3], km: s[4] }; });
+
+var PRODUCTS = [  // demo products: icon, name, price, category
+  ["📱","Smartphone",8999,"mobile"],["🎧","Earphones",399,"mobile"],["👕","Cotton Shirt",499,"fashion"],
+  ["🥻","Saree",899,"fashion"],["🌾","Atta 5 kg",230,"grocery"],["🛢️","Mustard Oil 1 L",170,"grocery"],
+  ["🍬","Sweets 500 g",200,"food"],["🍛","Veg Thali",120,"food"]
+].map(function (p) { return { icon: p[0], name: p[1], price: p[2], cat: p[3] }; });
+// Demo timings: [open hour, close hour (24h), weekly off (0=Sunday ... 6=Saturday, -1=none), closed today]
+var TIMINGS = [[9,20,0],[10,21,-1],[9,19,0],[10,20,2],[10,21,-1],[9,20,0,true],[7,22,-1],[8,21,-1],[8,20,4],[8,22,-1],[11,23,-1],[15,22,1]];
+SHOPS.forEach(function (s, i) { s.open = TIMINGS[i][0]; s.close = TIMINGS[i][1]; s.off = TIMINGS[i][2]; s.closedToday = !!TIMINGS[i][3]; });
+/* ================================== */
+
+var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function clock(h) { return (h % 12 || 12) + (h < 12 ? " AM" : " PM"); }
+function nextOpen(s, day) {
+  var n = 1;
+  while ((day + n) % 7 === s.off) n++;
+  return (n === 1 ? "tomorrow" : DAYS[(day + n) % 7]) + " " + clock(s.open);
+}
+function status(s) {
+  var now = new Date(), day = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
+  if (s.closedToday) return { open: false, text: "Closed today • opens " + nextOpen(s, day) };
+  if (day === s.off) return { open: false, text: "Weekly off • opens " + nextOpen(s, day) };
+  if (h < s.open) return { open: false, text: "Closed • opens today " + clock(s.open) };
+  if (h >= s.close) return { open: false, text: "Closed • opens " + nextOpen(s, day) };
+  return { open: true, text: "Open • closes " + clock(s.close) };
+}
+function badge(s) {
+  var st = status(s), e = document.createElement("span");
+  e.className = st.open ? "status" : "status off";
+  e.textContent = (st.open ? "🟢 " : "🔴 ") + st.text;
+  return e;
+}
+
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+var toastTimer;
+function toast(msg) {
+  $("toast").textContent = msg;
+  $("toast").className = "toast show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { $("toast").className = "toast"; }, 2500);
+}
+function openLink(url) { window.open(url, "_blank", "noopener"); }
+function shopInfo(s) { toast(s.name + " • " + status(s).text + " • Weekly off: " + (s.off < 0 ? "none" : DAYS[s.off]) + " (demo)"); }
+
+/* Registration guide and notifications */
+$("howRegister").onclick = function () {
+  if (YOUTUBE_REGISTER_GUIDE_URL) openLink(YOUTUBE_REGISTER_GUIDE_URL);
+  else toast("Registration guide video is coming soon");
+};
+$("bell").onclick = function () { toast("No new notifications"); };
+
+/* Three-dot menu */
+function setMenu(open) {
+  $("menu").className = open ? "menu open" : "menu";
+  $("menuBtn").setAttribute("aria-expanded", open);
+}
+$("menuBtn").onclick = function (e) { e.stopPropagation(); setMenu($("menu").className === "menu"); };
+document.addEventListener("click", function () { setMenu(false); });
+$("faqBtn").onclick = function () { setMenu(false); setNav(""); openScreen("faq"); };
+
+$("sellerBtn").onclick = function () { setMenu(false); setNav(""); openScreen("seller"); };
+
+/* FAQ: edit questions and answers here */
+var FAQS = [
+  ["What is LocMart?", "LocMart is a local marketplace app to discover shops in Fazilnagar, Uttar Pradesh."],
+  ["How do I register?", "Open Profile and fill in your name, mobile number and password. This is a prototype, so no account is created yet."],
+  ["Can I order products now?", "Not yet. Ordering will be added later."],
+  ["How do I know if a shop is open?", "Each shop shows Open or Closed with its timing. The timings shown now are demo data."],
+  ["Are the ratings real?", "No. They are demo data until verified customer reviews are connected."],
+  ["How do I find shops on the map?", "Tap the map icon at the top of the Home screen."]
+];
+
+/* Advertisement */
+(function () {
+  var box = $("ad");
+  if (AD.image) { var img = el("img"); img.src = AD.image; img.alt = AD.title; box.appendChild(img); }
+  var t = el("div", "txt");
+  t.append(el("span", "badge", "Sponsored"), el("h3", "", AD.title), el("p", "", AD.text));
+  box.appendChild(t);
+  box.onclick = function () {
+    if (/^https:\/\//.test(AD.link)) openLink(AD.link); else toast("Offer details coming soon");
+  };
+})();
+
+$("mapBtn").onclick = function () { openLink("https://www.google.com/maps/search/shops+in+Fazilnagar+Uttar+Pradesh"); };
+
+/* Cards */
+function productCard(p) {
+  var b = el("button", "card tap product");
+  b.append(el("div", "pic", p.icon), el("b", "", p.name), el("div", "price", "₹" + p.price), el("small", "", "Demo price"));
+  b.onclick = function () { toast(p.name + ": ordering is not available in this prototype"); };
+  return b;
+}
+SHOPS.slice().sort(function (a, b) { return parseFloat(a.km) - parseFloat(b.km); }).slice(0, 6).forEach(function (s) {
+  var b = el("button", "card tap shop");
+  b.append(el("div", "pic", CATEGORIES[s.cat][0]), el("b", "", s.name), el("small", "", "★ " + s.rating + " • " + s.km), badge(s));
+  b.onclick = function () { shopInfo(s); };
+  $("shops").appendChild(b);
+});
+PRODUCTS.forEach(function (p) { $("products").appendChild(productCard(p)); });
+
+/* Ranking. In the real app, calculate this on the server from verified reviews only */
+function top3(cat) {
+  return SHOPS.filter(function (s) { return s.cat === cat; })
+    .sort(function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; }).slice(0, 3);
+}
+function showRank(cat) {
+  var keys = Object.keys(CATEGORIES);
+  $("slider").style.transform = "translateX(" + keys.indexOf(cat) * 100 + "%)";
+  document.querySelectorAll("#tabs button").forEach(function (b) {
+    b.className = b.dataset.cat === cat ? "on" : "";
+    b.setAttribute("aria-pressed", b.dataset.cat === cat);
+  });
+  $("ranks").textContent = "";
+  var medals = [["🥇","1st","#f5b301"],["🥈","2nd","#9ca3af"],["🥉","3rd","#b45309"]];
+  top3(cat).forEach(function (s, i) {
+    var row = el("button", "card tap rank");
+    row.style.setProperty("--m", medals[i][2]);
+    row.style.animationDelay = i * 0.1 + "s";
+    var info = el("div", "info");
+    info.append(el("b", "", s.name), el("small", "", medals[i][1] + " position • " + s.reviews + " demo reviews"), badge(s));
+    row.append(el("span", "medal", medals[i][0]), info, el("span", "stars", "★ " + s.rating));
+    row.onclick = function () { shopInfo(s); };
+    $("ranks").appendChild(row);
+  });
+}
+Object.keys(CATEGORIES).forEach(function (k) {
+  var t = el("button", "", CATEGORIES[k][1]);
+  t.dataset.cat = k;
+  t.onclick = function () { showRank(k); };
+  $("tabs").appendChild(t);
+
+  var c = el("button", "cat tap");
+  c.append(el("span", "", CATEGORIES[k][0]), document.createTextNode(CATEGORIES[k][1]));
+  c.onclick = function () { openScreen("search", CATEGORIES[k][1]); setNav("categories"); };
+  $("cats").appendChild(c);
+});
+showRank("mobile");
+
+setInterval(function () {
+  var active = document.querySelector("#tabs button.on");
+  if (active) showRank(active.dataset.cat);
+  document.querySelectorAll("#shops .shop").forEach(function (card, i) {
+    var near = SHOPS.slice().sort(function (a, b) { return parseFloat(a.km) - parseFloat(b.km); });
+    card.replaceChild(badge(near[i]), card.lastChild);
+  });
+}, 60000);
+
+/* Rating summary (average of demo data) */
+Object.keys(CATEGORIES).forEach(function (k) {
+  var list = top3(k);
+  var avg = list.reduce(function (t, s) { return t + s.rating; }, 0) / list.length;
+  var line = el("div", "bar"), track = el("div"), fill = el("i");
+  fill.style.width = avg * 20 + "%";
+  track.appendChild(fill);
+  line.append(el("span", "", CATEGORIES[k][0]), track, el("b", "", "★ " + avg.toFixed(1)));
+  $("ratings").appendChild(line);
+});
+
+/* Screens: search, categories, orders, profile */
+function results(box, query) {
+  box.textContent = "";
+  var q = query.trim().toLowerCase();
+  function match(name, cat) { return (name + " " + CATEGORIES[cat][1]).toLowerCase().indexOf(q) !== -1; }
+  var found = 0;
+  function add(icon, title, sub, action, shop) {
+    var b = el("button", "card tap item"), info = el("div", "info");
+    info.append(el("b", "", title), el("small", "", sub));
+    if (shop) info.appendChild(badge(shop));
+    b.append(el("span", "medal", icon), info);
+    b.onclick = action;
+    box.appendChild(b);
+    found++;
+  }
+  SHOPS.forEach(function (s) {
+    if (match(s.name, s.cat)) add(CATEGORIES[s.cat][0], s.name, "Shop • ★ " + s.rating + " • " + s.km + " (demo)", function () { shopInfo(s); }, s);
+  });
+  PRODUCTS.forEach(function (p) {
+    if (match(p.name, p.cat)) add(p.icon, p.name, "Product • ₹" + p.price + " (demo)", function () { toast(p.name + " (demo product)"); });
+  });
+  if (!found) box.appendChild(el("div", "empty", "Nothing found. Try another word."));
+}
+/* Frontend prototype only: nothing is saved or sent until a real backend is connected */
+function registrationForm(body) {
+  var form = el("form", "card form");
+  form.noValidate = true;
+
+  function field(id, label, type, auto) {
+    var l = el("label", "", label);
+    var i = el("input");
+    l.htmlFor = id;
+    i.id = id;
+    i.type = type;
+    i.autocomplete = auto;
+    form.append(l, i);
+    return i;
+  }
+
+  var name = field("regName", "Full Name", "text", "name");
+  var email = field("regEmail", "Email Address", "email", "email");
+  var mobile = field("regMobile", "Mobile Number", "tel", "tel");
+  var pass = field("regPass", "Create Password", "password", "new-password");
+
+  mobile.inputMode = "numeric";
+  mobile.maxLength = 10;
+  mobile.placeholder = "10-digit number";
+  pass.placeholder = "At least 6 characters";
+
+  var btn = el("button", "primary tap", "Create Account");
+  btn.type = "submit";
+
+  var msg = el("div", "msg");
+  msg.setAttribute("role", "status");
+
+  form.append(btn, msg);
+  body.appendChild(form);
+
+  form.onsubmit = async function(e) {
+    e.preventDefault();
+
+    var fullName = name.value.trim();
+    var userEmail = email.value.trim();
+    var number = mobile.value.trim();
+    var password = pass.value;
+    msg.className = "msg";
+
+    if (fullName.length < 2) {
+      msg.textContent = "Enter your full name.";
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail)) {
+      msg.textContent = "Enter a valid email address.";
+      return;
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(number)) {
+      msg.textContent = "Enter a valid 10-digit mobile number.";
+      return;
+    }
+
+    if (password.length < 6) {
+      msg.textContent = "Password must be at least 6 characters.";
+      return;
+    }
+
+    try {
+      btn.disabled = true;
+      msg.textContent = "Creating your account...";
+
+      var result = await createUserWithEmailAndPassword(
+        auth,
+        userEmail,
+        password
+      );
+
+      var user = result.user;
+      msg.textContent = "Account created! Saving customers profile...";
+
+      await setDoc(doc(db, "customers", user.uid), {
+        uid: user.uid,
+        name: fullName,
+        mobile: "+91" + number,
+        role: "customer",
+        createdAt: serverTimestamp()
+      });
+
+      msg.className = "msg ok";
+      msg.textContent = "Registration successful!";
+
+  } catch (error) {
+    if (user) await user.delete().catch(function () {});
+    console.error("REGISTRATION ERROR:", error);
+
+    msg.className = "msg";
+    if (error.code === "auth/email-already-in-use") {
+      msg.textContent = "Customer already registered.";
+    } else {
+      msg.textContent = "Registration failed. Please try again.";
+    }
+   } finally {
+      btn.disabled = false;
+    }
+  };
+}
+/* ========== SELLER (frontend prototype: kept in memory only, lost on reload) ========== */
+var seller = null;          // details typed in the registration form (never the password)
+var sellerProducts = [];    // demo products added in the preview dashboard
+
+function addField(form, id, label, tag, type) {
+  var l = el("label", "", label), i = el(tag || "input");
+  l.htmlFor = id; i.id = id;
+  if (type) i.type = type;
+  form.append(l, i);
+  return i;
+}
+
+/* Categories a seller can choose. Add more here */
+var SELLER_CATEGORIES = ["Mobile", "Fashion", "Grocery", "Food", "Medical", "Electronics", "Hardware", "Stationery", "Jewellery", "Salon & Beauty", "Furniture", "Agriculture Supplies"];
+
+function sellerForm(body) {
+  var form = el("form", "card form");
+  form.noValidate = true;
+  form.appendChild(el("span", "demo", "FRONTEND PROTOTYPE: no data is saved"));
+  var owner = addField(form, "sOwner", "Shop Owner Name", "input", "text");
+  var shop = addField(form, "sShop", "Shop Name", "input", "text");
+  var mobile = addField(form, "sMobile", "Mobile Number", "input", "tel");
+  mobile.inputMode = "numeric"; mobile.maxLength = 10; mobile.placeholder = "10-digit number";
+  var address = addField(form, "sAddress", "Shop Address", "textarea");
+  var category = addField(form, "sCategory", "Shop Category", "select");
+  category.appendChild(new Option("Select category", ""));
+  SELLER_CATEGORIES.forEach(function (c) { category.appendChild(new Option(c, c)); });
+  category.appendChild(new Option("Others (add your category)", "other"));
+  var customLabel = el("label", "", "Your Category Name"), custom = el("input");
+  custom.id = "sCustom"; customLabel.htmlFor = "sCustom"; custom.type = "text"; custom.maxLength = 40;
+  custom.placeholder = "e.g. Tailor, Cycle Repair";
+  customLabel.hidden = custom.hidden = true;
+  form.append(customLabel, custom);
+  category.onchange = function () { customLabel.hidden = custom.hidden = category.value !== "other"; };
+  var pass = addField(form, "sPass", "Password", "input", "password");
+  pass.autocomplete = "new-password"; pass.placeholder = "At least 6 characters";
+  var btn = el("button", "primary tap", "Register Shop"), msg = el("div", "msg");
+  btn.type = "submit";
+  msg.setAttribute("role", "status");
+  form.append(btn, msg);
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    var error = "";
+    if (owner.value.trim().length < 2) error = "Please enter the shop owner name.";
+    else if (shop.value.trim().length < 2) error = "Please enter the shop name.";
+    else if (!/^[6-9][0-9]{9}$/.test(mobile.value.trim())) error = "Please enter a valid 10-digit mobile number.";
+    else if (address.value.trim().length < 5) error = "Please enter the shop address.";
+    else if (!category.value) error = "Please select a shop category.";
+    else if (category.value === "other" && custom.value.trim().length < 2) error = "Please type your category name.";
+    else if (pass.value.length < 6) error = "Password must be at least 6 characters.";
+    if (error) { msg.textContent = error; return; }
+    seller = { owner: owner.value.trim(), shop: shop.value.trim(), mobile: mobile.value.trim(), address: address.value.trim(), category: category.value === "other" ? custom.value.trim() : category.value };
+    sellerProducts = [];
+    pass.value = "";
+    openScreen("submitted");
+  };
+  if (seller) {
+    var back = el("button", "link", "Open Seller Dashboard preview for " + seller.shop);
+    back.type = "button";
+    back.onclick = function () { openScreen("seller-dashboard"); };
+    form.appendChild(back);
+  }
+  body.appendChild(form);
+}
+
+function sellerSubmitted(body) {
+  var box = el("div", "card panel");
+  var go = el("button", "primary tap", "Preview Seller Dashboard (Demo)");
+  go.onclick = function () { openScreen("seller-dashboard"); };
+  box.append(
+    el("span", "pending", "Your shop registration is submitted for Admin Approval."),
+    el("p", "", "Status: Pending. Your shop is NOT active yet."),
+    el("p", "", "This is a frontend prototype: nothing was actually sent to an Admin and no data is saved."),
+    go
+  );
+  body.appendChild(box);
+}
+
+function sellerDashboard(body) {
+  body.appendChild(el("span", "pending", "⏳ Pending Admin Approval • Demo preview only, no data is saved"));
+  var tiles = el("div", "tiles"), panel = el("div", "card panel");
+  var sections = [["🏪","Shop Profile"],["➕","Add Product"],["📋","Manage Products"],["📦","Orders"],["📊","Sales Overview"],["⭐","Premium Membership"],["💳","Payment Status"]];
+  function line(text) { panel.appendChild(el("p", "", text)); }
+  function show(name) {
+    Array.prototype.forEach.call(tiles.children, function (b) { b.classList.toggle("on", b.dataset.name === name); });
+    panel.textContent = "";
+    panel.appendChild(el("h3", "", name));
+    if (name === "Shop Profile") {
+      line("Shop: " + seller.shop); line("Owner: " + seller.owner); line("Mobile: " + seller.mobile);
+      line("Address: " + seller.address); line("Category: " + seller.category); line("Status: Pending Admin Approval (not active)");
+    } else if (name === "Add Product") {
+      var form = el("form", "form");
+      form.noValidate = true;
+      form.style.padding = 0;
+      var pname = addField(form, "pName", "Product Name", "input", "text");
+      var price = addField(form, "pPrice", "Price (₹)", "input", "number");
+      price.inputMode = "decimal";
+      var btn = el("button", "primary tap", "Add Demo Product"), msg = el("div", "msg");
+      btn.type = "submit";
+      form.append(btn, msg);
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        if (!pname.value.trim() || !(Number(price.value) > 0)) { msg.className = "msg"; msg.textContent = "Enter a product name and a price above 0."; return; }
+        sellerProducts.push({ name: pname.value.trim(), price: Number(price.value) });
+        form.reset();
+        msg.className = "msg ok";
+        msg.textContent = "Added to demo list. Customers cannot see it and it is not saved.";
+      };
+      panel.appendChild(form);
+    } else if (name === "Manage Products") {
+      if (!sellerProducts.length) line("No products yet. Use Add Product.");
+      sellerProducts.forEach(function (p, i) {
+        var row = el("div", "item"), info = el("div", "info"), del = el("button", "del", "Remove");
+        info.append(el("b", "", p.name), el("small", "", "₹" + p.price + " • demo"));
+        del.onclick = function () { sellerProducts.splice(i, 1); show(name); };
+        row.append(info, del);
+        panel.appendChild(row);
+      });
+    } else if (name === "Orders") {
+      line("No orders. A shop can receive orders only after Admin approval and backend connection.");
+    } else if (name === "Sales Overview") {
+      line("Today: ₹0"); line("This month: ₹0"); line("Total orders: 0"); line("Real figures will appear after orders are connected.");
+    } else if (name === "Premium Membership") {
+      line("Current plan: Free"); line("Premium plans and benefits are not decided yet. No payment can be made in this prototype.");
+    } else {
+      line("No payments recorded."); line("Payments are not connected.");
+    }
+  }
+  sections.forEach(function (s) {
+    var b = el("button", "card tap tile");
+    b.dataset.name = s[1];
+    b.append(el("span", "", s[0]), document.createTextNode(s[1]));
+    b.onclick = function () { show(s[1]); panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    tiles.appendChild(b);
+  });
+  body.append(tiles, panel);
+  show("Shop Profile");
+}
+/* ================================================== */
+
+function openScreen(name, query) {
+  var body = $("screenBody");
+  body.textContent = "";
+  $("screenTitle").textContent = name === "profile" ? "Customer Registration" : name === "faq" ? "FAQ" : name === "seller" ? "Seller Registration" : name === "submitted" ? "Registration Submitted" : name === "seller-dashboard" ? "Seller Dashboard" : name.charAt(0).toUpperCase() + name.slice(1);
+  $("fab").className = ["search", "profile", "seller", "submitted", "seller-dashboard"].indexOf(name) !== -1 ? "fab tap hide" : "fab tap";
+  $("screen").className = "screen open";
+  $("howRegister").style.display = name === "profile" ? "block" : "none";
+  $("screen").scrollTop = 0;
+  if (name === "search") {
+    var input = el("input", "search"), list = el("div");
+    input.type = "search";
+    input.placeholder = "Search shops or products";
+    input.setAttribute("aria-label", "Search");
+    input.value = query || "";
+    input.oninput = function () { results(list, input.value); };
+    body.append(input, list);
+    results(list, input.value);
+    if (!query) input.focus();
+  } else if (name === "faq") {
+    FAQS.forEach(function (f) {
+      var d = el("details", "card faq");
+      d.append(el("summary", "", f[0]), el("p", "", f[1]));
+      body.appendChild(d);
+    });
+  } else if (name === "seller") {
+    sellerForm(body);
+  } else if (name === "submitted") {
+    sellerSubmitted(body);
+  } else if (name === "seller-dashboard") {
+    sellerDashboard(body);
+  } else if (name === "categories") {
+    Object.keys(CATEGORIES).forEach(function (k) {
+      var b = el("button", "card tap item");
+      b.append(el("span", "medal", CATEGORIES[k][0]), el("b", "", CATEGORIES[k][1]));
+      b.onclick = function () { openScreen("search", CATEGORIES[k][1]); };
+      body.appendChild(b);
+    });
+  } else if (name === "orders") {
+    body.appendChild(el("div", "empty", "📦 No orders yet. Ordering will be added later."));
+  } else {
+    registrationForm(body);
+  }
+}
+function setNav(name) {
+  document.querySelectorAll("#nav button").forEach(function (b) { b.className = b.dataset.go === name ? "on" : ""; });
+}
+function goHome() { $("screen").className = "screen"; $("fab").className = "fab tap"; setNav("home"); }
+$("fab").onclick = function () { setNav(""); openScreen("search"); };
+document.querySelectorAll("#nav button").forEach(function (b) {
+  b.onclick = function () {
+    if (b.dataset.go === "home") { goHome(); window.scrollTo(0, 0); return; }
+    setNav(b.dataset.go);
+    openScreen(b.dataset.go);
+  };
+});
+$("back").onclick = goHome;
+
+/* Card entrance animation */
+var cards = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  });
+  cards.forEach(function (c) { io.observe(c); });
+} else cards.forEach(function (c) { c.classList.add("in"); });
+</script>
+</body>
+</html>

@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>LocMart - Fazilnagar</title>
+<style>
+:root{--brand:#0f766e;--brand2:#14b8a6;--accent:#f97316;--ink:#132a2a;--muted:#64748b;--card:#ffffffee;--shadow:0 6px 20px rgba(15,60,60,.10)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:#eefaf7;padding-bottom:calc(140px + env(safe-area-inset-bottom));overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* Animated background: only transform is animated, so it stays light on phones */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg::before{content:"";position:absolute;inset:-50%;background:linear-gradient(120deg,#e0f7f1,#fff4e8,#e6f0ff,#e0f7f1);animation:drift 18s ease-in-out infinite alternate}
+.orb{position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);animation:float 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(12%,8%) rotate(8deg)}}
+@keyframes float{to{transform:translate(50px,70px) scale(1.2)}}
+
+.app{max-width:520px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:20;background:#ffffffee;margin:0 -14px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;display:grid;place-items:center;font-size:20px}
+.title{flex:1;min-width:0}
+.title b{font-size:20px;color:var(--brand)}
+.title small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
+.icon{width:42px;height:42px;border-radius:50%;font-size:20px;position:relative;flex:none}
+.icon:active{background:#e2f3f0}
+.dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:#ef4444}
+
+.hero{margin-top:14px;border-radius:22px;padding:22px 18px;color:#fff;background:linear-gradient(135deg,#0f766e,#0d9488,#0369a1);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:#ffffff30;transform:skewX(-20deg);animation:shine 5s infinite}
+@keyframes shine{0%,60%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(700px) skewX(-20deg)}}
+.hero h1{font-size:22px;line-height:1.25;max-width:78%}
+.hero p{font-size:13px;opacity:.92;margin-top:6px;max-width:78%}
+.hero .emoji{position:absolute;right:16px;top:28px;font-size:52px;animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(12px)}}
+
+.ad{display:block;width:100%;text-align:left;margin-top:14px;border-radius:18px;overflow:hidden;background:linear-gradient(120deg,#fb923c,#f43f5e);color:#fff;box-shadow:0 8px 22px rgba(244,63,94,.28);position:relative}
+.ad img{width:100%;height:140px;object-fit:cover;display:block}
+.ad .txt{padding:16px}
+.ad h3{font-size:18px}
+.ad p{font-size:13px;margin-top:4px}
+.badge{display:inline-block;background:#ffffff33;border-radius:20px;padding:2px 10px;font-size:11px;margin-bottom:6px}
+
+section{margin-top:24px}
+h2{font-size:18px;margin-bottom:10px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat,.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.cat{padding:12px 4px;font-size:12px;text-align:center}
+.cat span{display:block;font-size:28px;margin-bottom:4px}
+.tap{transition:transform .2s,box-shadow .2s}
+.tap:active{transform:scale(.95)}
+@media(hover:hover){.tap:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,60,60,.18)}}
+
+.demo{display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:14px;padding:4px;position:relative;box-shadow:var(--shadow)}
+.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--brand2));transition:transform .3s}
+.tabs button{position:relative;padding:11px 0;font-size:13px;font-weight:600;transition:color .3s}
+.tabs button.on{color:#fff}
+.rank{display:flex;align-items:center;gap:12px;padding:13px;margin-top:10px;width:100%;text-align:left;border-left:5px solid var(--m);animation:slide .4s both}
+.medal{font-size:32px}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:15px}
+.info small{color:var(--muted);font-size:12px}
+.stars{color:#f59e0b;font-weight:700;white-space:nowrap}
+@keyframes slide{from{opacity:0;transform:translateX(30px)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}}
+
+.row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity}
+.shop,.product{flex:0 0 160px;padding:12px;scroll-snap-align:start;text-align:left}
+.pic{height:92px;border-radius:12px;background:linear-gradient(135deg,#ccfbf1,#ffedd5);display:grid;place-items:center;font-size:38px;margin-bottom:8px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:#e2f3f0}
+.photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px;display:none;background:#e2f3f0}
+.photo-box{display:flex;gap:8px;align-items:center;margin-top:6px}
+.photo-pick{flex:1;padding:11px;border-radius:12px;border:2px dashed var(--brand2);background:#f4fbfa;color:var(--brand);font-weight:700;font-size:14px;text-align:center}
+.shop b,.product b{display:block;font-size:14px}
+.shop small,.product small{color:var(--muted);font-size:12px}
+.price{color:var(--brand);font-weight:800;margin-top:4px}
+.rating{padding:14px}
+.bar{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}
+.bar div{flex:1;height:7px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+.bar div i{display:block;height:100%;background:#f59e0b}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+
+nav{position:fixed;bottom:0;left:0;right:0;z-index:30;max-width:520px;margin:0 auto;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.08);border-radius:18px 18px 0 0}
+nav button{font-size:11px;color:var(--muted);padding:5px 0;border-radius:12px}
+nav span{display:block;font-size:21px}
+nav button.on{color:var(--brand);font-weight:700;background:#e2f3f0}
+
+.screen{position:fixed;inset:0;z-index:25;background:#f4fbfa;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom));display:none}
+.screen.open{display:block;animation:pop .2s}
+.screen>div{max-width:520px;margin:0 auto}
+.screen-head{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.screen-head h2{flex:1;margin:0}
+.search{width:100%;padding:14px;border-radius:14px;border:2px solid var(--brand2);outline:none;font-size:16px}
+.item{display:flex;align-items:center;gap:12px;padding:13px;margin-top:10px;width:100%;text-align:left}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));z-index:24;background:#fffffff2;border:1px solid #cfe9e4;border-radius:30px;padding:11px 26px;font-weight:700;color:var(--brand);box-shadow:0 6px 20px rgba(15,60,60,.22);white-space:nowrap}
+.fab.tap:active,.fab.tap:hover{transform:translateX(-50%) scale(.97)}
+.fab.hide{display:none}
+.toast{position:fixed;left:50%;bottom:140px;transform:translate(-50%,20px);background:#132a2a;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:40;width:max-content;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:340px){.tabs button{font-size:11px}.cats{gap:5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(max-width:360px){header{gap:6px}.icon{width:34px}.logo{width:34px;height:34px}.title small{font-size:11px;white-space:normal}}
+.status{display:block;font-size:11px;font-weight:700;margin-top:4px;color:#15803d}
+.status.off{color:#dc2626}
+.form{padding:16px}
+.form label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.form input{width:100%;padding:13px;border-radius:12px;border:2px solid #cfe9e4;outline:none;font-size:16px;background:#fff}
+.form input:focus{border-color:var(--brand2)}
+.primary{width:100%;margin-top:18px;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:700}
+.link{display:block;margin:14px auto 0;color:var(--brand);text-decoration:underline;font-size:14px;padding:6px}
+.msg{font-size:13px;margin-top:12px;text-align:center;color:#dc2626}
+.msg.ok{color:#15803d}
+.help{flex:none;font-size:12px;font-weight:700;color:var(--brand);background:#fff;border:1px solid var(--brand2);border-radius:20px;padding:9px 12px;display:none}
+.screen-head h2{min-width:0}
+.menu{position:absolute;right:10px;top:calc(58px + env(safe-area-inset-top));background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:200px;display:none}
+.menu.open{display:block;animation:pop .2s}
+.menu button{display:block;width:100%;text-align:left;padding:13px 14px;border-radius:10px}
+.menu button:active{background:#e2f3f0}
+.faq{padding:14px;margin-top:10px}
+.faq summary{font-weight:700;cursor:pointer;font-size:14px}
+.faq p{margin-top:10px;font-size:14px;color:var(--muted);line-height:1.5}
+.form select,.form textarea{width:100%;padding:13px;border-radius:12px;border:2px solid #cfe9e4;outline:none;font:inherit;font-size:16px;background:#fff;color:inherit}
+.form textarea{min-height:80px;resize:vertical}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.tile{padding:14px 8px;font-size:13px;font-weight:700;text-align:center;border:2px solid transparent}
+.tile span{display:block;font-size:28px;margin-bottom:4px}
+.tile.on{border-color:var(--brand2);background:#e2f3f0}
+.panel{padding:16px}
+.panel h3{font-size:16px;margin-bottom:8px}
+.panel p{font-size:14px;margin-top:8px;line-height:1.5;overflow-wrap:anywhere}
+.del{color:#dc2626;font-size:13px;font-weight:700;padding:8px}
+.pending{display:block;background:#fef3c7;color:#92400e;border-radius:12px;padding:12px;font-weight:700;font-size:14px}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:64px}
+.pw-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--brand);padding:6px 8px;border-radius:8px}
+.pw-toggle:active{background:#e2f3f0}
+.plan-card{display:block;width:100%;text-align:left;padding:13px;margin-top:8px;border:2px solid #cfe9e4;border-radius:14px;background:#fff}
+.plan-card.on{border-color:var(--brand);background:#e6f7f4}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plan-price{font-size:18px;font-weight:800;color:var(--brand);white-space:nowrap}
+.strike{text-decoration:line-through;color:var(--muted);font-size:13px;font-weight:600;margin-right:6px}
+.offer-tag{display:inline-block;background:#fef3c7;color:#92400e;font-size:11px;font-weight:700;border-radius:20px;padding:2px 8px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+  <div class="orb" style="--c:#5eead466;top:8%;left:-60px"></div>
+  <div class="orb" style="--c:#fdba7466;top:55%;right:-80px;animation-delay:-6s"></div>
+</div>
+
+<div class="app">
+  <header>
+    <div class="logo">🛍️</div>
+    <div class="title"><b>LocMart</b><small>📍 Fazilnagar, Uttar Pradesh</small></div>
+    <button class="icon" id="mapBtn" aria-label="Nearby Market Map" title="Nearby Market Map"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" style="display:block;margin:auto"><path d="M2 7l9-3v21l-9 3z" fill="#a7f3d0"/><path d="M11 4l10 3v21l-10-3z" fill="#6ee7b7"/><path d="M21 7l9-3v21l-9 3z" fill="#a7f3d0"/><path d="M2 20l9-6 10 5 9-7" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="M2 7l9-3 10 3 9-3v21l-9 3-10-3-9 3zM11 4v21M21 7v21" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-linejoin="round"/><path d="M21 3a6 6 0 0 0-6 6c0 4.500 6 10 6 10s6-5.500 6-10a6 6 0 0 0-6-6z" fill="#ef4444" stroke="#fff"/><circle cx="21" cy="9" r="2.200" fill="#fff"/></svg></button>
+    <button class="icon" id="bell" aria-label="Notifications">🔔<span class="dot"></span></button>
+    <button class="icon" id="menuBtn" aria-label="Menu" aria-expanded="false">⋮</button>
+    <div class="menu" id="menu"><button id="faqBtn">❓ FAQ</button><button id="sellerBtn">🏪 Seller Login / Register</button></div>
+  </header>
+
+  <div class="hero reveal">
+    <h1>Your local market, now on your phone</h1>
+    <p>Discover trusted shops in Fazilnagar</p>
+    <div class="emoji" aria-hidden="true">🏪</div>
+  </div>
+
+  <button class="ad tap reveal" id="ad"></button>
+
+  <section class="reveal">
+    <h2>Shop Categories</h2>
+    <div class="cats" id="cats"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>🏆 Featured Local Shops</h2>
+    <div class="tabs" id="tabs"><i id="slider"></i></div>
+    <div id="ranks" aria-live="polite"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Local Shops</h2>
+    <div class="row" id="shops"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Products</h2>
+    <div class="row" id="products"></div>
+  </section>
+
+  <section class="reveal">
+    <h2>Shops by Category</h2>
+    <div class="card rating" id="ratings"></div>
+  </section>
+</div>
+
+<div class="screen" id="screen">
+  <div>
+    <div class="screen-head"><button class="icon" id="back" aria-label="Back">←</button><h2 id="screenTitle"></h2><button class="help tap" id="howRegister">▶️ How to Register</button></div>
+    <div id="screenBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<button class="fab tap" id="fab">🔍 Search</button>
+
+<nav id="nav">
+  <button class="on" data-go="home"><span>🏠</span>Home</button>
+  <button data-go="categories"><span>🗂️</span>Categories</button>
+  <button data-go="orders"><span>📦</span>Orders</button>
+  <button data-go="profile"><span>👤</span>Profile</button>
+</nav>
+
+<script type="module">
+  import { auth, db } from "./firebase-config.js";
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+  doc,
+  getDoc,
+  setDoc,
+  addDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  getDocs,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+/* ========== EASY TO EDIT ========== */
+var YOUTUBE_REGISTER_GUIDE_URL = "";   // paste your YouTube link between the quotes
+
+var PREMIUM_CONFIG = {
+  upiId: "rvps.731999@ybl", // Yahan apna real Business UPI ID dalein (e.g. "yourname@okaxis")
+  payeeName: "LocMart"      // UPI app me dikhne wala naam
+};
+
+var PREMIUM_PLANS = {
+  intro_monthly: {
+    id: "intro_monthly",
+    name: "First Month Offer (1 Month)",
+    originalAmount: 299,
+    amount: 29,
+    days: 30,
+    isIntro: true
+  },
+  monthly: {
+    id: "monthly",
+    name: "Monthly Plan (1 Month)",
+    originalAmount: 299,
+    amount: 299,
+    days: 30,
+    isIntro: false
+  },
+  yearly: {
+    id: "yearly",
+    name: "Yearly Plan (1 Year)",
+    originalAmount: 1499,
+    amount: 1499,
+    days: 365,
+    isIntro: false
+  }
+};
+
+var AD = {                          // later this should come from your Admin backend
+  image: "",                        // image link or file name, e.g. "offer.jpg"
+  title: "Festival Offer 🎉",
+  text: "Your promotion can appear here. Tap to know more.",
+  link: ""                          // optional https:// link
+};
+
+var CATEGORIES = { mobile: ["📱","Mobile"], fashion: ["👗","Fashion"], grocery: ["🛒","Grocery"], food: ["🍲","Food"] };
+
+var LIVE_SHOPS = [];
+var LIVE_PRODUCTS = [];
+var homeLoaded = false;
+var homeLoadError = "";
+var activeRankCat = "mobile";
+
+function categoryKey(cat) {
+  var c = String(cat || "").toLowerCase();
+  if (c.indexOf("mobile") !== -1 || c.indexOf("electron") !== -1) return "mobile";
+  if (c.indexOf("fashion") !== -1 || c.indexOf("saree") !== -1 || c.indexOf("cloth") !== -1 || c.indexOf("tailor") !== -1) return "fashion";
+  if (c.indexOf("grocery") !== -1 || c.indexOf("kirana") !== -1 || c.indexOf("daily") !== -1 || c.indexOf("agri") !== -1) return "grocery";
+  if (c.indexOf("food") !== -1 || c.indexOf("sweet") !== -1 || c.indexOf("dhaba") !== -1 || c.indexOf("chaat") !== -1) return "food";
+  return "other";
+}
+function categoryIcon(cat) {
+  var k = categoryKey(cat);
+  return CATEGORIES[k] ? CATEGORIES[k][0] : "🏪";
+}
+/* ================================== */
+
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+var toastTimer;
+function toast(msg) {
+  $("toast").textContent = msg;
+  $("toast").className = "toast show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { $("toast").className = "toast"; }, 2500);
+}
+function openLink(url) { window.open(url, "_blank", "noopener"); }
+function compressImageToDataUrl(file) {
+  return new Promise(function (resolve, reject) {
+    if (!file) { resolve(""); return; }
+    if (!/^image\//.test(file.type)) { reject(new Error("Sirf image file choose karein.")); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { reject(new Error("Photo read nahi ho payi.")); };
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onerror = function () { reject(new Error("Ye image valid nahi hai.")); };
+      img.onload = function () {
+        var maxSide = 600;
+        var w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w >= h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        var quality = 0.72;
+        var dataUrl = canvas.toDataURL("image/jpeg", quality);
+        while (dataUrl.length > 320000 && quality > 0.35) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+        if (dataUrl.length > 420000) {
+          reject(new Error("Photo bahut badi hai. Dusri photo try karein."));
+          return;
+        }
+        resolve(dataUrl);
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function addPasswordToggle(input) {
+  var wrap = el("div", "pw-wrap");
+  var toggle = el("button", "pw-toggle", "Show");
+  toggle.type = "button";
+  toggle.setAttribute("aria-label", "Show password");
+  toggle.setAttribute("aria-pressed", "false");
+  input.parentNode.insertBefore(wrap, input);
+  wrap.append(input, toggle);
+  toggle.onclick = function () {
+    var show = input.type === "password";
+    input.type = show ? "text" : "password";
+    toggle.textContent = show ? "Hide" : "Show";
+    toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    toggle.setAttribute("aria-pressed", show ? "true" : "false");
+  };
+}
+function loginErrorMessage(error) {
+  if (error.code === "auth/invalid-credential") {
+    return "Email ya password galat hai, ya ye account Auth me nahi hai. Forgot Password ya Register try karein.";
+  } else if (error.code === "auth/invalid-email") {
+    return "Valid email address dalein.";
+  } else if (error.code === "auth/too-many-requests") {
+    return "Bahut baar galat try hua. Thodi der baad try karein.";
+  } else if (error.code === "auth/network-request-failed") {
+    return "Internet connection check karein.";
+  } else if (error.code === "auth/user-disabled") {
+    return "Ye account disable kar diya gaya hai.";
+  }
+  return "Login failed (" + (error.code || error.message) + ").";
+}
+function shopInfo(s) {
+  toast(s.name + (s.category ? " • " + s.category : "") + (s.address ? " • " + s.address : ""));
+}
+
+/* Registration guide and notifications */
+$("howRegister").onclick = function () {
+  if (YOUTUBE_REGISTER_GUIDE_URL) openLink(YOUTUBE_REGISTER_GUIDE_URL);
+  else toast("Registration guide video is coming soon");
+};
+$("bell").onclick = function () { toast("No new notifications"); };
+
+/* Three-dot menu */
+function setMenu(open) {
+  $("menu").className = open ? "menu open" : "menu";
+  $("menuBtn").setAttribute("aria-expanded", open);
+}
+$("menuBtn").onclick = function (e) { e.stopPropagation(); setMenu($("menu").className === "menu"); };
+document.addEventListener("click", function () { setMenu(false); });
+$("faqBtn").onclick = function () { setMenu(false); setNav(""); openScreen("faq"); };
+
+$("sellerBtn").onclick = async function () {
+  setMenu(false);
+  setNav("");
+  await auth.authStateReady();
+  if (auth.currentUser) {
+    try {
+      var snap = await getDoc(doc(db, "sellers", auth.currentUser.uid));
+      if (snap.exists()) {
+        var data = snap.data();
+        seller = {
+          uid: auth.currentUser.uid,
+          owner: data.owner || data.ownerName || "-",
+          shop: data.shop || data.shopName || "My Shop",
+          mobile: data.mobile || "-",
+          address: data.address || "-",
+          category: data.category || "-",
+          status: data.status || "Pending",
+          premium: Boolean(data.premium),
+          introOfferUsed: Boolean(data.introOfferUsed),
+          premiumPlan: data.premiumPlan || "",
+          premiumExpiry: data.premiumExpiry || null,
+          email: data.email || auth.currentUser.email || "",
+          fromFirebase: true
+        };
+        openScreen("seller-dashboard");
+        return;
+      }
+    } catch (e) {
+      console.error("SELLER AUTO RESUME ERROR:", e);
+    }
+  }
+  openScreen("seller");
+};
+
+/* FAQ: edit questions and answers here */
+var FAQS = [
+  ["What is LocMart?", "LocMart is a local marketplace app to discover trusted shops and products in Fazilnagar, Uttar Pradesh."],
+  ["How do I register as a customer?", "Tap Profile at the bottom, enter your name, email, 10-digit mobile number and password, then tap Create Account."],
+  ["How do I register my shop as a seller?", "Tap the three-dot menu (⋮) at the top right, choose Seller Login / Register, and submit your shop details. Your shop goes live after Admin approval."],
+  ["Can I order products now?", "Direct online ordering is coming soon. Right now you can browse approved local shops and their products."],
+  ["How do I find shops on the map?", "Tap the map icon at the top of the Home screen."]
+];
+
+/* Advertisement */
+(function () {
+  var box = $("ad");
+  if (AD.image) { var img = el("img"); img.src = AD.image; img.alt = AD.title; box.appendChild(img); }
+  var t = el("div", "txt");
+  t.append(el("span", "badge", "Sponsored"), el("h3", "", AD.title), el("p", "", AD.text));
+  box.appendChild(t);
+  box.onclick = function () {
+    if (/^https:\/\//.test(AD.link)) openLink(AD.link); else toast("Offer details coming soon");
+  };
+})();
+
+$("mapBtn").onclick = function () { openLink("https://www.google.com/maps/search/shops+in+Fazilnagar+Uttar+Pradesh"); };
+
+/* Live Cards */
+function productCard(p) {
+  var b = el("button", "card tap product");
+  var pic = el("div", "pic");
+  if (p.imageData) {
+    var im = el("img");
+    im.src = p.imageData;
+    im.alt = p.name;
+    pic.appendChild(im);
+  } else {
+    pic.textContent = categoryIcon(p.category);
+  }
+  b.append(
+    pic,
+    el("b", "", p.name),
+    el("div", "price", "₹" + p.price),
+    el("small", "", p.shopName || p.category || "Local Shop")
+  );
+  b.onclick = function () {
+    toast(p.name + " • ₹" + p.price + (p.shopName ? " • " + p.shopName : "") + (p.description ? " • " + p.description : ""));
+  };
+  return b;
+}
+function showRank(cat) {
+  activeRankCat = cat;
+  var keys = Object.keys(CATEGORIES);
+  $("slider").style.transform = "translateX(" + keys.indexOf(cat) * 100 + "%)";
+  document.querySelectorAll("#tabs button").forEach(function (b) {
+    b.className = b.dataset.cat === cat ? "on" : "";
+    b.setAttribute("aria-pressed", b.dataset.cat === cat);
+  });
+  var box = $("ranks");
+  box.textContent = "";
+  if (!homeLoaded) {
+    box.appendChild(el("div", "empty", "Loading shops..."));
+    return;
+  }
+  var list = LIVE_SHOPS.filter(function (s) { return categoryKey(s.category) === cat; })
+    .sort(function (a, b) { return (b.premium ? 1 : 0) - (a.premium ? 1 : 0); })
+    .slice(0, 3);
+  if (!list.length) {
+    box.appendChild(el("div", "empty", "Abhi " + CATEGORIES[cat][1] + " category me koi approved shop nahi hai."));
+    return;
+  }
+  var medals = [["🥇","#f5b301"],["🥈","#9ca3af"],["🥉","#b45309"]];
+  list.forEach(function (s, i) {
+    var row = el("button", "card tap rank");
+    row.style.setProperty("--m", s.premium ? "#f5b301" : medals[i][1]);
+    row.style.animationDelay = i * 0.08 + "s";
+    var info = el("div", "info");
+    info.append(
+      el("b", "", s.name),
+      el("small", "", s.category + (s.address ? " • " + s.address : ""))
+    );
+    var tag = el("span", "stars", s.premium ? "⭐ Premium" : "Approved");
+    row.append(el("span", "medal", categoryIcon(s.category)), info, tag);
+    row.onclick = function () { shopInfo(s); };
+    box.appendChild(row);
+  });
+}
+function renderHomeLists() {
+  showRank(activeRankCat);
+
+  var shopsBox = $("shops");
+  shopsBox.textContent = "";
+  if (!homeLoaded) {
+    shopsBox.appendChild(el("div", "empty", "Loading shops..."));
+  } else if (!LIVE_SHOPS.length) {
+    shopsBox.appendChild(el("div", "empty", homeLoadError || "Abhi koi approved shop live nahi hui hai."));
+  } else {
+    LIVE_SHOPS.slice(0, 10).forEach(function (s) {
+      var b = el("button", "card tap shop");
+      var badgeEl = el("span", "status", s.premium ? "⭐ Premium Shop" : "Verified Shop");
+      b.append(
+        el("div", "pic", categoryIcon(s.category)),
+        el("b", "", s.name),
+        el("small", "", s.category || "Local Shop"),
+        badgeEl
+      );
+      b.onclick = function () { shopInfo(s); };
+      shopsBox.appendChild(b);
+    });
+  }
+
+  var prodBox = $("products");
+  prodBox.textContent = "";
+  if (!homeLoaded) {
+    prodBox.appendChild(el("div", "empty", "Loading products..."));
+  } else if (!LIVE_PRODUCTS.length) {
+    prodBox.appendChild(el("div", "empty", "Abhi koi product add nahi hua hai."));
+  } else {
+    LIVE_PRODUCTS.slice(0, 12).forEach(function (p) { prodBox.appendChild(productCard(p)); });
+  }
+
+  var ratingsBox = $("ratings");
+  ratingsBox.textContent = "";
+  var totalShops = LIVE_SHOPS.length || 1;
+  Object.keys(CATEGORIES).forEach(function (k) {
+    var cnt = LIVE_SHOPS.filter(function (s) { return categoryKey(s.category) === k; }).length;
+    var line = el("div", "bar"), track = el("div"), fill = el("i");
+    fill.style.width = (LIVE_SHOPS.length ? Math.round(cnt * 100 / totalShops) : 0) + "%";
+    fill.style.background = "var(--brand2)";
+    track.appendChild(fill);
+    line.append(el("span", "", CATEGORIES[k][0] + " " + CATEGORIES[k][1]), track, el("b", "", String(cnt)));
+    ratingsBox.appendChild(line);
+  });
+}
+async function loadHomeData() {
+  homeLoadError = "";
+  try {
+    var shopQ = query(collection(db, "sellers"), where("status", "==", "Active"));
+    var shopSnap = await getDocs(shopQ);
+    LIVE_SHOPS = shopSnap.docs.map(function (d) {
+      var data = d.data();
+      return {
+        id: d.id,
+        name: data.shop || data.shopName || "Local Shop",
+        category: data.category || "Other",
+        address: data.address || "",
+        premium: Boolean(data.premium)
+      };
+    }).sort(function (a, b) { return (b.premium ? 1 : 0) - (a.premium ? 1 : 0); });
+  } catch (err) {
+    console.error("HOME SHOPS LOAD ERROR:", err);
+    LIVE_SHOPS = [];
+    homeLoadError = err.code === "permission-denied"
+      ? "Shops load karne ke liye Firestore rules update karein."
+      : "Shops load nahi ho paye.";
+  }
+
+  try {
+    var prodQ = query(collection(db, "products"), where("hidden", "==", false));
+    var prodSnap = await getDocs(prodQ);
+    LIVE_PRODUCTS = prodSnap.docs.map(function (d) {
+      var data = d.data();
+      return {
+        id: d.id,
+        name: data.name || "Product",
+        price: Number(data.price) || 0,
+        category: data.category || "Other",
+        description: data.description || "",
+        imageData: data.imageData || "",
+        shopName: data.shopName || "",
+        sellerUid: data.sellerUid || "",
+        createdAt: data.createdAt || null
+      };
+    }).sort(function (a, b) {
+      var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+      var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+      return tb - ta;
+    });
+  } catch (err) {
+    console.error("HOME PRODUCTS LOAD ERROR:", err);
+    LIVE_PRODUCTS = [];
+  }
+
+  homeLoaded = true;
+  renderHomeLists();
+}
+
+Object.keys(CATEGORIES).forEach(function (k) {
+  var t = el("button", "", CATEGORIES[k][1]);
+  t.dataset.cat = k;
+  t.onclick = function () { showRank(k); };
+  $("tabs").appendChild(t);
+
+  var c = el("button", "cat tap");
+  c.append(el("span", "", CATEGORIES[k][0]), document.createTextNode(CATEGORIES[k][1]));
+  c.onclick = function () { openScreen("search", CATEGORIES[k][1]); setNav("categories"); };
+  $("cats").appendChild(c);
+});
+renderHomeLists();
+loadHomeData();
+
+/* Screens: search, categories, orders, profile */
+function results(box, query) {
+  box.textContent = "";
+  var q = query.trim().toLowerCase();
+  function match(name, cat, extra) {
+    return (String(name || "") + " " + String(cat || "") + " " + String(extra || "")).toLowerCase().indexOf(q) !== -1;
+  }
+  var found = 0;
+  function add(icon, imageData, title, sub, action) {
+    var b = el("button", "card tap item"), info = el("div", "info");
+    info.append(el("b", "", title), el("small", "", sub));
+    if (imageData) {
+      var th = el("img", "thumb");
+      th.src = imageData;
+      th.alt = title;
+      b.append(th, info);
+    } else {
+      b.append(el("span", "medal", icon), info);
+    }
+    b.onclick = action;
+    box.appendChild(b);
+    found++;
+  }
+  LIVE_SHOPS.forEach(function (s) {
+    if (match(s.name, s.category, s.address)) {
+      add(categoryIcon(s.category), "", s.name, "Shop • " + s.category + (s.premium ? " • ⭐ Premium" : ""), function () { shopInfo(s); });
+    }
+  });
+  LIVE_PRODUCTS.forEach(function (p) {
+    if (match(p.name, p.category, p.shopName + " " + p.description)) {
+      add(categoryIcon(p.category), p.imageData, p.name, "₹" + p.price + (p.shopName ? " • " + p.shopName : ""), function () {
+        toast(p.name + " • ₹" + p.price + (p.shopName ? " • " + p.shopName : ""));
+      });
+    }
+  });
+  if (!found) {
+    box.appendChild(el("div", "empty", homeLoaded ? "Koi matching shop ya product nahi mila." : "Loading live data..."));
+  }
+}
+/* Customer Registration (Firebase Auth + Firestore) */
+function registrationForm(body) {
+  var form = el("form", "card form");
+  form.noValidate = true;
+
+  function field(id, label, type, auto) {
+    var l = el("label", "", label);
+    var i = el("input");
+    l.htmlFor = id;
+    i.id = id;
+    i.type = type;
+    i.autocomplete = auto;
+    form.append(l, i);
+    return i;
+  }
+
+  var name = field("regName", "Full Name", "text", "name");
+  var email = field("regEmail", "Email Address", "email", "email");
+  var mobile = field("regMobile", "Mobile Number", "tel", "tel");
+  var pass = field("regPass", "Create Password", "password", "new-password");
+  addPasswordToggle(pass);
+
+  mobile.inputMode = "numeric";
+  mobile.maxLength = 10;
+  mobile.placeholder = "10-digit number";
+  pass.placeholder = "At least 6 characters";
+
+  var btn = el("button", "primary tap", "Create Account");
+  btn.type = "submit";
+
+  var msg = el("div", "msg");
+  msg.setAttribute("role", "status");
+
+  form.append(btn, msg);
+  body.appendChild(form);
+
+  form.onsubmit = async function(e) {
+    e.preventDefault();
+
+    var fullName = name.value.trim();
+    var userEmail = email.value.trim();
+    var number = mobile.value.trim();
+    var password = pass.value;
+    msg.className = "msg";
+
+    if (fullName.length < 2) {
+      msg.textContent = "Enter your full name.";
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail)) {
+      msg.textContent = "Enter a valid email address.";
+      return;
+    }
+
+    if (!/^[6-9][0-9]{9}$/.test(number)) {
+      msg.textContent = "Enter a valid 10-digit mobile number.";
+      return;
+    }
+
+    if (password.length < 6) {
+      msg.textContent = "Password must be at least 6 characters.";
+      return;
+    }
+
+    var user = null;
+    try {
+      btn.disabled = true;
+      msg.textContent = "Creating your account...";
+
+      var result = await createUserWithEmailAndPassword(
+        auth,
+        userEmail,
+        password
+      );
+
+      user = result.user;
+      msg.textContent = "Account created! Saving customers profile...";
+
+      var saveTimeout;
+      await Promise.race([
+        setDoc(doc(db, "customers", user.uid), {
+          uid: user.uid,
+          name: fullName,
+          email: userEmail,
+          mobile: "+91" + number,
+          role: "customer",
+          createdAt: serverTimestamp()
+        }),
+        new Promise(function (_, reject) {
+          saveTimeout = setTimeout(function () {
+            var err = new Error("Firestore write timed out. Check Firestore setup, network, or adblocker.");
+            err.code = "firestore-timeout";
+            reject(err);
+          }, 15000);
+        })
+      ]).finally(function () {
+        clearTimeout(saveTimeout);
+      });
+
+      msg.className = "msg ok";
+      msg.textContent = "Registration successful!";
+      if (form.isConnected) loggedInView(body);
+
+    } catch (error) {
+      if (user && error.code !== "firestore-timeout") {
+        await user.delete().catch(function () {});
+      }
+      console.error("REGISTRATION ERROR:", error);
+
+      msg.className = "msg";
+      if (error.code === "auth/email-already-in-use") {
+        msg.textContent = "Customer already registered.";
+      } else if (error.code === "permission-denied") {
+        msg.textContent = "Firestore permission denied. Security rules check karein.";
+      } else if (error.code === "firestore-timeout") {
+        msg.textContent = "Auth ban gaya, par Firestore save timeout ho gaya (database/network/rules check karein).";
+      } else {
+        msg.textContent = "Registration failed (" + (error.code || error.message) + ").";
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
+/* ========== CUSTOMER LOGIN AND LOGOUT (uses Authentication only) ========== */
+async function accountScreen(body) {
+  body.appendChild(el("div", "empty", "Loading..."));
+  var holder = body.firstChild;
+  await auth.authStateReady();
+  if (!holder.isConnected) return;      // user already left this screen
+  body.textContent = "";
+  if (auth.currentUser) loggedInView(body); else registerView(body);
+}
+function otherButton(text, action) {
+  var b = el("button", "link", text);
+  b.type = "button"; b.onclick = action;
+  return b;
+}
+function registerView(body) {
+  body.textContent = "";
+  $("screenTitle").textContent = "Customer Registration";
+  registrationForm(body);
+  body.firstChild.appendChild(otherButton("Already Registered? Login", function () { loginView(body); }));
+}
+function loggedInView(body) {
+  body.textContent = "";
+  $("screenTitle").textContent = "My Profile";
+  var box = el("div", "card panel");
+  var nameLine = el("p", "", "Loading profile...");
+  var mobileLine = el("p", "");
+  var emailLine = el("p", "", "Email: " + (auth.currentUser ? auth.currentUser.email : "-"));
+  var out = el("button", "primary tap", "Logout");
+  out.onclick = async function () {
+    out.disabled = true;
+    await signOut(auth);
+    loginView(body);
+  };
+  box.append(el("h3", "", "👤 Logged in"), nameLine, mobileLine, emailLine, out);
+  body.appendChild(box);
+  if (auth.currentUser) {
+    getDoc(doc(db, "customers", auth.currentUser.uid)).then(function (snap) {
+      if (!box.isConnected) return;
+      if (snap.exists()) {
+        var d = snap.data();
+        nameLine.textContent = "Name: " + (d.name || "-");
+        mobileLine.textContent = "Mobile: " + (d.mobile || "-");
+      } else {
+        nameLine.textContent = "Account active";
+        mobileLine.remove();
+      }
+    }).catch(function () {
+      if (!box.isConnected) return;
+      nameLine.remove();
+      mobileLine.remove();
+    });
+  }
+}
+function loginView(body) {
+  body.textContent = "";
+  $("screenTitle").textContent = "Customer Login";
+  var form = el("form", "card form");
+  form.noValidate = true;
+  var email = addField(form, "loginEmail", "Email Address", "input", "email");
+  email.autocomplete = "email";
+  var pass = addField(form, "loginPass", "Password", "input", "password");
+  pass.autocomplete = "current-password";
+  addPasswordToggle(pass);
+  var btn = el("button", "primary tap", "Login"), msg = el("div", "msg");
+  btn.type = "submit";
+  form.append(btn, msg,
+    otherButton("Forgot Password?", async function () {
+      msg.className = "msg";
+      var cleanEmail = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        msg.textContent = "Pehle upar valid email address dalein.";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, cleanEmail);
+        msg.className = "msg ok";
+        msg.textContent = "If this email is registered, a reset link has been sent.";
+      } catch (error) {
+        console.error("RESET ERROR:", error);
+        msg.textContent = "Reset email fail (" + (error.code || error.message) + ").";
+      }
+    }),
+    otherButton("New here? Register", function () { registerView(body); }));
+  form.onsubmit = async function (e) {
+    e.preventDefault();
+    var cleanEmail = email.value.trim();
+    msg.className = "msg";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      msg.textContent = "Valid email address dalein.";
+      return;
+    }
+    if (!pass.value) {
+      msg.textContent = "Password dalein.";
+      return;
+    }
+    msg.className = "msg ok";
+    msg.textContent = "Logging in...";
+    btn.disabled = true;
+    try {
+      await signInWithEmailAndPassword(auth, cleanEmail, pass.value);
+      if (form.isConnected) loggedInView(body);
+    } catch (error) {
+      console.error("LOGIN ERROR:", error);
+      msg.className = "msg";
+      msg.textContent = loginErrorMessage(error);
+    } finally { btn.disabled = false; }
+  };
+  body.appendChild(form);
+}
+
+/* ========== SELLER (Auth & profile saved in Firebase; dashboard items are demo preview) ========== */
+var seller = null;          // details of the logged-in seller (never the password)
+var sellerProducts = [];    // demo products added in the preview dashboard
+
+function addField(form, id, label, tag, type) {
+  var l = el("label", "", label), i = el(tag || "input");
+  l.htmlFor = id; i.id = id;
+  if (type) i.type = type;
+  form.append(l, i);
+  return i;
+}
+
+/* Categories a seller can choose. Add more here */
+var SELLER_CATEGORIES = ["Mobile", "Fashion", "Grocery", "Food", "Medical", "Electronics", "Hardware", "Stationery", "Jewellery", "Salon & Beauty", "Furniture", "Agriculture Supplies"];
+
+function sellerForm(body) {
+  var form = el("form", "card form");
+  form.noValidate = true;
+  var owner = addField(form, "sOwner", "Shop Owner Name", "input", "text");
+  owner.autocomplete = "name";
+  var shop = addField(form, "sShop", "Shop Name", "input", "text");
+  var email = addField(form, "sEmail", "Email Address", "input", "email");
+  email.autocomplete = "email";
+  var mobile = addField(form, "sMobile", "Mobile Number", "input", "tel");
+  mobile.inputMode = "numeric"; mobile.maxLength = 10; mobile.placeholder = "10-digit number";
+  mobile.autocomplete = "tel";
+  var address = addField(form, "sAddress", "Shop Address", "textarea");
+  var category = addField(form, "sCategory", "Shop Category", "select");
+  category.appendChild(new Option("Select category", ""));
+  SELLER_CATEGORIES.forEach(function (c) { category.appendChild(new Option(c, c)); });
+  category.appendChild(new Option("Others (add your category)", "other"));
+  var customLabel = el("label", "", "Your Category Name"), custom = el("input");
+  custom.id = "sCustom"; customLabel.htmlFor = "sCustom"; custom.type = "text"; custom.maxLength = 40;
+  custom.placeholder = "e.g. Tailor, Cycle Repair";
+  customLabel.hidden = custom.hidden = true;
+  form.append(customLabel, custom);
+  category.onchange = function () { customLabel.hidden = custom.hidden = category.value !== "other"; };
+  var pass = addField(form, "sPass", "Create Password", "input", "password");
+  pass.autocomplete = "new-password"; pass.placeholder = "At least 6 characters";
+  addPasswordToggle(pass);
+  var btn = el("button", "primary tap", "Register Shop"), msg = el("div", "msg");
+  btn.type = "submit";
+  msg.setAttribute("role", "status");
+  form.append(btn, msg, otherButton("Already Registered? Seller Login", function () { openScreen("seller-login"); }));
+  form.onsubmit = async function (e) {
+    e.preventDefault();
+    var ownerName = owner.value.trim();
+    var shopName = shop.value.trim();
+    var cleanEmail = email.value.trim();
+    var number = mobile.value.trim();
+    var shopAddress = address.value.trim();
+    var finalCategory = category.value === "other" ? custom.value.trim() : category.value;
+    var password = pass.value;
+    msg.className = "msg";
+
+    var error = "";
+    if (ownerName.length < 2) error = "Please enter the shop owner name.";
+    else if (shopName.length < 2) error = "Please enter the shop name.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) error = "Please enter a valid email address.";
+    else if (!/^[6-9][0-9]{9}$/.test(number)) error = "Please enter a valid 10-digit mobile number.";
+    else if (shopAddress.length < 5) error = "Please enter the shop address.";
+    else if (!category.value) error = "Please select a shop category.";
+    else if (category.value === "other" && finalCategory.length < 2) error = "Please type your category name.";
+    else if (password.length < 6) error = "Password must be at least 6 characters.";
+    if (error) { msg.textContent = error; return; }
+
+    var user = null;
+    try {
+      btn.disabled = true;
+      msg.className = "msg ok";
+      msg.textContent = "Creating seller account...";
+
+      var cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
+      user = cred.user;
+      await user.getIdToken(true);
+      msg.textContent = "Account created! Saving shop profile...";
+
+      var saveTimeout;
+      await Promise.race([
+        setDoc(doc(db, "sellers", user.uid), {
+          uid: user.uid,
+          owner: ownerName,
+          shop: shopName,
+          email: cleanEmail,
+          mobile: "+91" + number,
+          address: shopAddress,
+          category: finalCategory,
+          role: "seller",
+          status: "Pending",
+          createdAt: serverTimestamp()
+        }),
+        new Promise(function (_, reject) {
+          saveTimeout = setTimeout(function () {
+            var err = new Error("Firestore write timed out.");
+            err.code = "firestore-timeout";
+            reject(err);
+          }, 15000);
+        })
+      ]).finally(function () {
+        clearTimeout(saveTimeout);
+      });
+
+      seller = {
+        uid: user.uid,
+        owner: ownerName,
+        shop: shopName,
+        email: cleanEmail,
+        mobile: "+91" + number,
+        address: shopAddress,
+        category: finalCategory,
+        status: "Pending",
+        premium: false,
+        fromFirebase: true
+      };
+      sellerProducts = [];
+      pass.value = "";
+      if (form.isConnected) openScreen("submitted");
+    } catch (err) {
+      if (user && err.code !== "firestore-timeout") {
+        await user.delete().catch(function () {});
+      }
+      console.error("SELLER REGISTRATION ERROR:", err);
+      msg.className = "msg";
+      if (err.code === "auth/email-already-in-use") {
+        msg.textContent = "Ye email pehle se registered hai. Seller Login try karein.";
+      } else if (err.code === "permission-denied") {
+        msg.textContent = "Firestore 'sellers' write denied: " + err.message;
+      } else if (err.code === "firestore-timeout") {
+        msg.textContent = "Auth ban gaya, par Firestore save timeout ho gaya (database/network/rules check karein).";
+      } else if (err.code === "auth/invalid-email") {
+        msg.textContent = "Valid email address dalein.";
+      } else if (err.code === "auth/weak-password") {
+        msg.textContent = "Password kam se kam 6 characters ka hona chahiye.";
+      } else {
+        msg.textContent = "Seller registration failed (" + (err.code || err.message) + ").";
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  if (seller) {
+    var back = el("button", "link", "Open Seller Dashboard for " + seller.shop);
+    back.type = "button";
+    back.onclick = function () { openScreen("seller-dashboard"); };
+    form.appendChild(back);
+  }
+  body.appendChild(form);
+}
+
+function sellerLoginView(body) {
+  body.textContent = "";
+  $("screenTitle").textContent = "Seller Login";
+  var form = el("form", "card form");
+  form.noValidate = true;
+  var email = addField(form, "sLoginEmail", "Email Address", "input", "email");
+  email.autocomplete = "email";
+  var pass = addField(form, "sLoginPass", "Password", "input", "password");
+  pass.autocomplete = "current-password";
+  addPasswordToggle(pass);
+  var btn = el("button", "primary tap", "Seller Login"), msg = el("div", "msg");
+  btn.type = "submit";
+  msg.setAttribute("role", "status");
+  form.append(btn, msg,
+    otherButton("Forgot Password?", async function () {
+      msg.className = "msg";
+      var cleanEmail = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        msg.textContent = "Pehle upar valid email address dalein.";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, cleanEmail);
+        msg.className = "msg ok";
+        msg.textContent = "If this email is registered, a reset link has been sent.";
+      } catch (error) {
+        console.error("SELLER RESET ERROR:", error);
+        msg.textContent = "Reset email fail (" + (error.code || error.message) + ").";
+      }
+    }),
+    otherButton("New Seller? Register Shop", function () { openScreen("seller"); }));
+  form.onsubmit = async function (e) {
+    e.preventDefault();
+    var cleanEmail = email.value.trim();
+    msg.className = "msg";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      msg.textContent = "Valid email address dalein.";
+      return;
+    }
+    if (!pass.value) {
+      msg.textContent = "Password dalein.";
+      return;
+    }
+    msg.className = "msg ok";
+    msg.textContent = "Logging in...";
+    btn.disabled = true;
+    try {
+      var cred = await signInWithEmailAndPassword(auth, cleanEmail, pass.value);
+      await cred.user.getIdToken(true);
+      var snap = await getDoc(doc(db, "sellers", cred.user.uid));
+      if (!snap.exists()) {
+        await signOut(auth);
+        msg.className = "msg";
+        msg.textContent = "Ye email seller account se registered nahi hai. Seller Registration ya Customer Login use karein.";
+        return;
+      }
+      var data = snap.data();
+      seller = {
+        uid: cred.user.uid,
+        owner: data.owner || data.ownerName || "-",
+        shop: data.shop || data.shopName || "My Shop",
+        mobile: data.mobile || "-",
+        address: data.address || "-",
+        category: data.category || "-",
+        status: data.status || "Pending",
+        premium: Boolean(data.premium),
+        email: cleanEmail,
+        fromFirebase: true
+      };
+      if (form.isConnected) openScreen("seller-dashboard");
+    } catch (error) {
+      console.error("SELLER LOGIN ERROR:", error);
+      msg.className = "msg";
+      if (error.code === "permission-denied") {
+        msg.textContent = "Firestore 'sellers' read denied: " + error.message;
+      } else {
+        msg.textContent = loginErrorMessage(error);
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  body.appendChild(form);
+}
+
+function sellerSubmitted(body) {
+  var box = el("div", "card panel");
+  var go = el("button", "primary tap", "Open Seller Dashboard");
+  go.onclick = function () { openScreen("seller-dashboard"); };
+  box.append(
+    el("span", "pending", "Your shop registration is submitted for Admin Approval."),
+    el("p", "", "Status: Pending. Your shop is NOT active yet."),
+    el("p", "", "Aapka seller account aur shop profile Firebase me save ho gaya hai. Dashboard ke products abhi demo preview hain."),
+    go
+  );
+  body.appendChild(box);
+}
+
+function sellerDashboard(body) {
+  if (!seller) { openScreen("seller-login"); return; }
+  var bannerText = seller.fromFirebase
+    ? "Status: " + (seller.status || "Pending") + " • Logged in as " + (seller.email || seller.owner)
+    : "⏳ Pending Admin Approval • Demo preview only, no data is saved";
+  body.appendChild(el("span", "pending", bannerText));
+  var tiles = el("div", "tiles"), panel = el("div", "card panel");
+  var sections = [["🏪","Shop Profile"],["➕","Add Product"],["📋","Manage Products"],["📦","Orders"],["📊","Sales Overview"],["⭐","Premium Membership"],["💳","Payment Status"]];
+  function line(text) { panel.appendChild(el("p", "", text)); }
+  function show(name) {
+    Array.prototype.forEach.call(tiles.children, function (b) { b.classList.toggle("on", b.dataset.name === name); });
+    panel.textContent = "";
+    panel.appendChild(el("h3", "", name));
+    if (name === "Shop Profile") {
+      line("Shop: " + seller.shop); line("Owner: " + seller.owner); line("Mobile: " + seller.mobile);
+      line("Address: " + seller.address); line("Category: " + seller.category);
+      line("Status: " + (seller.status || "Pending Admin Approval (not active)"));
+      if (seller.fromFirebase) {
+        var out = el("button", "primary tap", "Logout");
+        out.onclick = async function () {
+          out.disabled = true;
+          await signOut(auth);
+          seller = null;
+          sellerProducts = [];
+          openScreen("seller-login");
+        };
+        panel.appendChild(out);
+      }
+    } else if (name === "Add Product") {
+      if (!seller.fromFirebase || !auth.currentUser) {
+        line("Product add karne ke liye pehle Seller Login karein.");
+        return;
+      }
+      var form = el("form", "form");
+      form.noValidate = true;
+      form.style.padding = 0;
+
+      var photoLabel = el("label", "", "Product Photo (optional)");
+      var fileInput = el("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+      fileInput.id = "pPhoto";
+      fileInput.style.display = "none";
+      var pickBox = el("div", "photo-box");
+      var pickBtn = el("button", "photo-pick tap", "📷 Choose Photo");
+      pickBtn.type = "button";
+      var removePhotoBtn = el("button", "del", "Remove");
+      removePhotoBtn.type = "button";
+      removePhotoBtn.style.display = "none";
+      pickBox.append(pickBtn, removePhotoBtn);
+      var preview = el("img", "photo-preview");
+      preview.alt = "Product preview";
+      var selectedImageData = "";
+      var photoStatus = el("small", "", "Auto-compressed for fast loading");
+      photoStatus.style.color = "var(--muted)";
+      photoStatus.style.display = "block";
+      photoStatus.style.marginTop = "4px";
+      form.append(photoLabel, fileInput, pickBox, preview, photoStatus);
+
+      pickBtn.onclick = function () { fileInput.click(); };
+      removePhotoBtn.onclick = function () {
+        selectedImageData = "";
+        fileInput.value = "";
+        preview.style.display = "none";
+        preview.src = "";
+        removePhotoBtn.style.display = "none";
+        photoStatus.textContent = "Auto-compressed for fast loading";
+      };
+      fileInput.onchange = async function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        photoStatus.textContent = "Photo compress ho rahi hai...";
+        try {
+          selectedImageData = await compressImageToDataUrl(file);
+          preview.src = selectedImageData;
+          preview.style.display = "block";
+          removePhotoBtn.style.display = "inline-block";
+          photoStatus.textContent = "Photo ready (" + Math.round(selectedImageData.length * 0.75 / 1024) + " KB)";
+        } catch (err) {
+          selectedImageData = "";
+          fileInput.value = "";
+          preview.style.display = "none";
+          removePhotoBtn.style.display = "none";
+          photoStatus.textContent = err.message || "Photo load nahi ho payi.";
+        }
+      };
+
+      var pname = addField(form, "pName", "Product Name", "input", "text");
+      pname.placeholder = "e.g. Atta 5 kg, Earphones";
+      var price = addField(form, "pPrice", "Price (₹)", "input", "number");
+      price.inputMode = "decimal";
+      var pCat = addField(form, "pCat", "Category", "select");
+      SELLER_CATEGORIES.forEach(function (c) { pCat.appendChild(new Option(c, c)); });
+      pCat.appendChild(new Option("Other", "Other"));
+      if (seller.category && SELLER_CATEGORIES.indexOf(seller.category) !== -1) pCat.value = seller.category;
+      var pDesc = addField(form, "pDesc", "Details / Quantity (optional)", "textarea");
+      pDesc.placeholder = "e.g. 5 kg pack, fresh stock";
+
+      var btn = el("button", "primary tap", "Save Product"), msg = el("div", "msg");
+      btn.type = "submit";
+      msg.setAttribute("role", "status");
+      form.append(btn, msg);
+      form.onsubmit = async function (e) {
+        e.preventDefault();
+        var cleanName = pname.value.trim();
+        var cleanPrice = Number(price.value);
+        msg.className = "msg";
+        if (cleanName.length < 2) { msg.textContent = "Product ka naam dalein."; return; }
+        if (!(cleanPrice > 0)) { msg.textContent = "Price 0 se zyada dalein."; return; }
+        btn.disabled = true;
+        msg.className = "msg ok";
+        msg.textContent = "Product save ho raha hai...";
+        try {
+          await addDoc(collection(db, "products"), {
+            sellerUid: auth.currentUser.uid,
+            shopName: seller.shop || "Local Shop",
+            name: cleanName,
+            price: cleanPrice,
+            category: pCat.value || seller.category || "Other",
+            description: pDesc.value.trim(),
+            imageData: selectedImageData,
+            hidden: false,
+            createdAt: serverTimestamp()
+          });
+          form.reset();
+          selectedImageData = "";
+          preview.style.display = "none";
+          preview.src = "";
+          removePhotoBtn.style.display = "none";
+          photoStatus.textContent = "Auto-compressed for fast loading";
+          if (seller.category && SELLER_CATEGORIES.indexOf(seller.category) !== -1) pCat.value = seller.category;
+          msg.className = "msg ok";
+          msg.textContent = "Product save ho gaya! Customers ko turant dikhega.";
+          loadHomeData();
+        } catch (err) {
+          console.error("PRODUCT ADD ERROR:", err);
+          msg.className = "msg";
+          msg.textContent = err.code === "permission-denied"
+            ? "Firestore 'products' write rule missing hai (rules update & Publish karein)."
+            : "Product save failed (" + (err.code || err.message) + ").";
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      panel.appendChild(form);
+    } else if (name === "Manage Products") {
+      if (!seller.fromFirebase || !auth.currentUser) {
+        line("Products dekhne ke liye pehle Seller Login karein.");
+        return;
+      }
+      var pLoad = el("p", "", "Products load ho rahe hain...");
+      panel.appendChild(pLoad);
+      (async function () {
+        try {
+          var q = query(collection(db, "products"), where("sellerUid", "==", auth.currentUser.uid));
+          var snap = await getDocs(q);
+          if (!pLoad.isConnected) return;
+          if (snap.empty) {
+            pLoad.textContent = "Abhi koi product add nahi hua hai. Add Product se pehla product jodein.";
+            return;
+          }
+          pLoad.remove();
+          var items = snap.docs.map(function (d) {
+            var data = d.data();
+            data.id = d.id;
+            return data;
+          }).sort(function (a, b) {
+            var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
+          items.forEach(function (p) {
+            var row = el("div", "item"), info = el("div", "info"), del = el("button", "del", "Delete");
+            if (p.imageData) {
+              var th = el("img", "thumb");
+              th.src = p.imageData;
+              th.alt = p.name;
+              row.appendChild(th);
+            } else {
+              row.appendChild(el("span", "medal", categoryIcon(p.category)));
+            }
+            info.append(
+              el("b", "", p.name),
+              el("small", "", "₹" + p.price + " • " + (p.category || "-") + (p.hidden ? " • Hidden by Admin" : " • Visible"))
+            );
+            del.onclick = async function () {
+              if (!confirm("Delete '" + p.name + "'?")) return;
+              del.disabled = true;
+              try {
+                await deleteDoc(doc(db, "products", p.id));
+                toast("Product deleted");
+                loadHomeData();
+                show(name);
+              } catch (err) {
+                console.error("PRODUCT DELETE ERROR:", err);
+                toast("Delete failed (" + (err.code || err.message) + ")");
+                del.disabled = false;
+              }
+            };
+            row.append(info, del);
+            panel.appendChild(row);
+          });
+        } catch (err) {
+          console.error("MANAGE PRODUCTS ERROR:", err);
+          if (!pLoad.isConnected) return;
+          pLoad.textContent = err.code === "permission-denied"
+            ? "Firestore 'products' read rule missing hai (rules update & Publish karein)."
+            : "Products load failed (" + (err.code || err.message) + ").";
+        }
+      })();
+    } else if (name === "Orders") {
+      line("No orders. A shop can receive orders only after Admin approval and backend connection.");
+    } else if (name === "Sales Overview") {
+      line("Today: ₹0"); line("This month: ₹0"); line("Total orders: 0"); line("Real figures will appear after orders are connected.");
+    } else if (name === "Premium Membership") {
+      var loadMsg = el("p", "", "Loading plan details...");
+      panel.appendChild(loadMsg);
+      (async function () {
+        var introUsed = false;
+        var hasPendingIntro = false;
+        var activeExpiry = null;
+        var isActiveNow = Boolean(seller.premium);
+
+        if (seller.fromFirebase && auth.currentUser) {
+          try {
+            var freshSnap = await getDoc(doc(db, "sellers", auth.currentUser.uid));
+            if (freshSnap.exists()) {
+              var fd = freshSnap.data();
+              seller.premium = Boolean(fd.premium);
+              seller.introOfferUsed = Boolean(fd.introOfferUsed);
+              seller.premiumPlan = fd.premiumPlan || "";
+              seller.premiumExpiry = fd.premiumExpiry || null;
+              introUsed = seller.introOfferUsed;
+              if (fd.premiumExpiry && fd.premiumExpiry.toDate) {
+                activeExpiry = fd.premiumExpiry.toDate();
+              } else if (fd.premiumExpiry && typeof fd.premiumExpiry === "number") {
+                activeExpiry = new Date(fd.premiumExpiry);
+              }
+              isActiveNow = seller.premium && (!activeExpiry || activeExpiry.getTime() > Date.now());
+            }
+          } catch (e) {
+            console.error("FRESH SELLER LOAD ERROR:", e);
+          }
+
+          try {
+            var pq = query(collection(db, "payments"), where("sellerUid", "==", auth.currentUser.uid));
+            var psnap = await getDocs(pq);
+            psnap.docs.forEach(function (d) {
+              var p = d.data();
+              if (p.planId === "intro_monthly" || Number(p.amount) === 29) {
+                if (p.status === "Approved") introUsed = true;
+                if (p.status === "Pending") hasPendingIntro = true;
+              }
+            });
+          } catch (e) {
+            console.error("INTRO CHECK ERROR:", e);
+          }
+        }
+
+        if (!loadMsg.isConnected) return;
+        loadMsg.remove();
+
+        var expiryText = activeExpiry ? activeExpiry.toLocaleDateString("en-IN") : "";
+        if (isActiveNow) {
+          line("Current plan: ⭐ " + (seller.premiumPlan || "Premium Active"));
+          if (expiryText) line("Valid until: " + expiryText);
+        } else if (activeExpiry && activeExpiry.getTime() <= Date.now()) {
+          line("Current plan: Expired (" + expiryText + ") — renew karein.");
+        } else {
+          line("Current plan: Free");
+        }
+
+        var canUseIntro = !introUsed && !hasPendingIntro;
+        if (hasPendingIntro && !introUsed) {
+          var pendNote = el("span", "pending", "Aapka ₹29 First Month Offer request Admin verification ke liye pending hai.");
+          pendNote.style.marginTop = "8px";
+          panel.appendChild(pendNote);
+        }
+
+        var availablePlans = canUseIntro
+          ? [PREMIUM_PLANS.intro_monthly, PREMIUM_PLANS.yearly]
+          : [PREMIUM_PLANS.monthly, PREMIUM_PLANS.yearly];
+        var selectedPlan = availablePlans[0];
+
+        var heading = el("label", "", "Apna plan choose karein:");
+        heading.style.display = "block";
+        heading.style.fontWeight = "700";
+        heading.style.fontSize = "13px";
+        heading.style.marginTop = "14px";
+        panel.appendChild(heading);
+
+        var cardsWrap = el("div");
+        var payActionWrap = el("div");
+        panel.append(cardsWrap, payActionWrap);
+
+        function renderPlanCards() {
+          cardsWrap.textContent = "";
+          availablePlans.forEach(function (pl) {
+            var cardBtn = el("button", "plan-card" + (selectedPlan.id === pl.id ? " on" : ""));
+            cardBtn.type = "button";
+            var top = el("div", "plan-top");
+            var title = el("b", "", pl.name);
+            var priceWrap = el("span", "plan-price");
+            if (pl.originalAmount > pl.amount) {
+              priceWrap.appendChild(el("span", "strike", "₹" + pl.originalAmount));
+            }
+            priceWrap.appendChild(document.createTextNode("₹" + pl.amount));
+            top.append(title, priceWrap);
+            cardBtn.appendChild(top);
+            if (pl.isIntro) {
+              cardBtn.appendChild(el("span", "offer-tag", "ONE-TIME OFFER • Uske baad ₹299/month"));
+            } else if (pl.id === "monthly") {
+              cardBtn.appendChild(el("small", "", "30 days validity • ₹29 intro offer used"));
+            } else {
+              cardBtn.appendChild(el("small", "", "365 days validity • Save ₹2,089 vs monthly"));
+            }
+            cardBtn.onclick = function () {
+              selectedPlan = pl;
+              renderPlanCards();
+              renderPayControls();
+            };
+            cardsWrap.appendChild(cardBtn);
+          });
+        }
+
+        function renderPayControls() {
+          payActionWrap.textContent = "";
+          var step1 = el("p", "", "Step 1: " + selectedPlan.name + " ke liye UPI par ₹" + selectedPlan.amount + " pay karein.");
+          step1.style.marginTop = "12px";
+          payActionWrap.appendChild(step1);
+
+          if (PREMIUM_CONFIG.upiId) {
+            var upiBox = el("span", "pending", "UPI ID: " + PREMIUM_CONFIG.upiId + " (" + PREMIUM_CONFIG.payeeName + ")");
+            upiBox.style.marginTop = "8px";
+            payActionWrap.appendChild(upiBox);
+            var upiUrl = "upi://pay?pa=" + encodeURIComponent(PREMIUM_CONFIG.upiId)
+              + "&pn=" + encodeURIComponent(PREMIUM_CONFIG.payeeName)
+              + "&am=" + encodeURIComponent(String(selectedPlan.amount))
+              + "&cu=INR"
+              + "&tn=" + encodeURIComponent("LocMart " + selectedPlan.name);
+            var payBtn = el("button", "primary tap", "Pay ₹" + selectedPlan.amount + " via UPI App");
+            payBtn.type = "button";
+            payBtn.onclick = function () { window.location.href = upiUrl; };
+            payActionWrap.appendChild(payBtn);
+          } else {
+            var noUpi = el("span", "pending", "UPI ID abhi set nahi hua hai (PREMIUM_CONFIG.upiId me apna real UPI ID dalein).");
+            noUpi.style.marginTop = "8px";
+            payActionWrap.appendChild(noUpi);
+          }
+
+          if (seller.fromFirebase && auth.currentUser) {
+            var pForm = el("form", "form");
+            pForm.noValidate = true;
+            pForm.style.padding = "12px 0 0";
+            var utrInput = addField(pForm, "payUtr", "Step 2: UTR / Transaction ID enter karein", "input", "text");
+            utrInput.placeholder = "e.g. 12-digit UTR number";
+            utrInput.maxLength = 30;
+            var subBtn = el("button", "primary tap", "Submit ₹" + selectedPlan.amount + " Payment for Verification");
+            subBtn.type = "submit";
+            var pMsg = el("div", "msg");
+            pMsg.setAttribute("role", "status");
+            pForm.append(subBtn, pMsg);
+            pForm.onsubmit = async function (e) {
+              e.preventDefault();
+              var cleanUtr = utrInput.value.trim();
+              pMsg.className = "msg";
+              if (!PREMIUM_CONFIG.upiId) {
+                pMsg.textContent = "Pehle PREMIUM_CONFIG.upiId me apna real UPI ID set karein.";
+                return;
+              }
+              if (!/^[A-Za-z0-9]{8,22}$/.test(cleanUtr)) {
+                pMsg.textContent = "Valid UTR / Transaction ID dalein (8-22 letters/numbers).";
+                return;
+              }
+              subBtn.disabled = true;
+              pMsg.className = "msg ok";
+              pMsg.textContent = "Submitting payment request...";
+              try {
+                if (selectedPlan.isIntro) {
+                  var checkQ = query(collection(db, "payments"), where("sellerUid", "==", auth.currentUser.uid));
+                  var checkSnap = await getDocs(checkQ);
+                  var already = checkSnap.docs.some(function (d) {
+                    var pd = d.data();
+                    return (pd.planId === "intro_monthly" || Number(pd.amount) === 29) && (pd.status === "Approved" || pd.status === "Pending");
+                  });
+                  if (already || seller.introOfferUsed) {
+                    pMsg.className = "msg";
+                    pMsg.textContent = "₹29 First Month Offer ek seller bas ek baar hi le sakta hai. Monthly (₹299) ya Yearly (₹1499) choose karein.";
+                    return;
+                  }
+                }
+                await addDoc(collection(db, "payments"), {
+                  sellerUid: auth.currentUser.uid,
+                  shop: seller.shop,
+                  owner: seller.owner,
+                  email: seller.email || "",
+                  planId: selectedPlan.id,
+                  plan: selectedPlan.name,
+                  originalAmount: selectedPlan.originalAmount,
+                  amount: selectedPlan.amount,
+                  days: selectedPlan.days,
+                  utr: cleanUtr,
+                  method: "UPI_MANUAL",
+                  status: "Pending",
+                  createdAt: serverTimestamp()
+                });
+                utrInput.value = "";
+                pMsg.className = "msg ok";
+                pMsg.textContent = "Request submit ho gayi! Admin verify karne ke baad plan active hoga.";
+                if (selectedPlan.isIntro) {
+                  hasPendingIntro = true;
+                  availablePlans = [PREMIUM_PLANS.monthly, PREMIUM_PLANS.yearly];
+                  selectedPlan = availablePlans[0];
+                  renderPlanCards();
+                }
+              } catch (err) {
+                console.error("PAYMENT SUBMIT ERROR:", err);
+                pMsg.className = "msg";
+                pMsg.textContent = err.code === "permission-denied"
+                  ? "Firestore 'payments' rule error (rules update & Publish karein, ya ₹29 offer pehle hi use ho chuka hai)."
+                  : "Submit failed (" + (err.code || err.message) + ").";
+              } finally {
+                subBtn.disabled = false;
+              }
+            };
+            payActionWrap.appendChild(pForm);
+          } else {
+            var loginHint = el("p", "", "Payment request bhejne ke liye pehle Seller Login karein.");
+            payActionWrap.appendChild(loginHint);
+          }
+        }
+
+        renderPlanCards();
+        renderPayControls();
+      })();
+    } else {
+      if (!seller.fromFirebase || !auth.currentUser) {
+        line("Payment history dekhne ke liye Seller Login karein.");
+        return;
+      }
+      var statusMsg = el("p", "", "Loading payment history...");
+      panel.appendChild(statusMsg);
+      (async function () {
+        try {
+          var q = query(collection(db, "payments"), where("sellerUid", "==", auth.currentUser.uid));
+          var snap = await getDocs(q);
+          if (!statusMsg.isConnected) return;
+          if (snap.empty) {
+            statusMsg.textContent = "Abhi tak koi payment request submit nahi ki gayi hai.";
+            return;
+          }
+          statusMsg.remove();
+          var list = snap.docs.map(function (d) { return d.data(); }).sort(function (a, b) {
+            var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
+          list.forEach(function (p) {
+            var row = el("div", "item"), info = el("div", "info");
+            var when = p.createdAt && p.createdAt.toDate ? p.createdAt.toDate().toLocaleDateString("en-IN") : "";
+            info.append(
+              el("b", "", (p.plan || "Premium") + " • ₹" + (p.amount || 0)),
+              el("small", "", "UTR: " + (p.utr || "-") + (when ? " • " + when : ""))
+            );
+            var tag = el("span", "status" + (p.status === "Rejected" ? " off" : ""), p.status || "Pending");
+            tag.style.marginLeft = "8px";
+            row.append(info, tag);
+            panel.appendChild(row);
+          });
+        } catch (err) {
+          console.error("PAYMENT LOAD ERROR:", err);
+          if (!statusMsg.isConnected) return;
+          statusMsg.textContent = err.code === "permission-denied"
+            ? "Firestore 'payments' read permission missing hai (rules update & Publish karein)."
+            : "Payment history load failed (" + (err.code || err.message) + ").";
+        }
+      })();
+    }
+  }
+  sections.forEach(function (s) {
+    var b = el("button", "card tap tile");
+    b.dataset.name = s[1];
+    b.append(el("span", "", s[0]), document.createTextNode(s[1]));
+    b.onclick = function () { show(s[1]); panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    tiles.appendChild(b);
+  });
+  body.append(tiles, panel);
+  show("Shop Profile");
+}
+/* ================================================== */
+
+function openScreen(name, query) {
+  var body = $("screenBody");
+  body.textContent = "";
+  $("screenTitle").textContent = name === "profile" ? "Customer Registration" : name === "faq" ? "FAQ" : name === "seller" ? "Seller Registration" : name === "seller-login" ? "Seller Login" : name === "submitted" ? "Registration Submitted" : name === "seller-dashboard" ? "Seller Dashboard" : name.charAt(0).toUpperCase() + name.slice(1);
+  $("fab").className = ["search", "profile", "seller", "seller-login", "submitted", "seller-dashboard"].indexOf(name) !== -1 ? "fab tap hide" : "fab tap";
+  $("screen").className = "screen open";
+  $("howRegister").style.display = name === "profile" ? "block" : "none";
+  $("screen").scrollTop = 0;
+  if (name === "search") {
+    var input = el("input", "search"), list = el("div");
+    input.type = "search";
+    input.placeholder = "Search shops or products";
+    input.setAttribute("aria-label", "Search");
+    input.value = query || "";
+    input.oninput = function () { results(list, input.value); };
+    body.append(input, list);
+    results(list, input.value);
+    if (!query) input.focus();
+  } else if (name === "faq") {
+    FAQS.forEach(function (f) {
+      var d = el("details", "card faq");
+      d.append(el("summary", "", f[0]), el("p", "", f[1]));
+      body.appendChild(d);
+    });
+  } else if (name === "seller") {
+    sellerForm(body);
+  } else if (name === "seller-login") {
+    sellerLoginView(body);
+  } else if (name === "submitted") {
+    sellerSubmitted(body);
+  } else if (name === "seller-dashboard") {
+    sellerDashboard(body);
+  } else if (name === "categories") {
+    Object.keys(CATEGORIES).forEach(function (k) {
+      var b = el("button", "card tap item");
+      b.append(el("span", "medal", CATEGORIES[k][0]), el("b", "", CATEGORIES[k][1]));
+      b.onclick = function () { openScreen("search", CATEGORIES[k][1]); };
+      body.appendChild(b);
+    });
+  } else if (name === "orders") {
+    body.appendChild(el("div", "empty", "📦 No orders yet. Ordering will be added later."));
+  } else {
+    accountScreen(body);
+  }
+}
+function setNav(name) {
+  document.querySelectorAll("#nav button").forEach(function (b) { b.className = b.dataset.go === name ? "on" : ""; });
+}
+function goHome() { $("screen").className = "screen"; $("fab").className = "fab tap"; setNav("home"); }
+$("fab").onclick = function () { setNav(""); openScreen("search"); };
+document.querySelectorAll("#nav button").forEach(function (b) {
+  b.onclick = function () {
+    if (b.dataset.go === "home") { goHome(); window.scrollTo(0, 0); return; }
+    setNav(b.dataset.go);
+    openScreen(b.dataset.go);
+  };
+});
+$("back").onclick = goHome;
+
+window.__locmartHandleBack = function () {
+  if ($("menu").className.indexOf("open") !== -1) {
+    setMenu(false);
+    return true;
+  }
+  if ($("screen").className.indexOf("open") !== -1) {
+    goHome();
+    return true;
+  }
+  return false;
+};
+
+/* Card entrance animation */
+var cards = document.querySelectorAll(".reveal");
+if ("IntersectionObserver" in window) {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  });
+  cards.forEach(function (c) { io.observe(c); });
+} else cards.forEach(function (c) { c.classList.add("in"); });
+</script>
+</body>
+</html>
